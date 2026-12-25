@@ -1,0 +1,23 @@
+.rich-toolbar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.rich-toolbar button{min-height:34px;padding:0 10px;border:1px solid #e3e4e7;border-radius:9px;background:#fff;color:#3c4149;font:inherit;font-size:.82rem;line-height:1;cursor:pointer;transition:background .16s ease,border-color .16s ease,color .16s ease,transform .12s ease}
+.rich-toolbar button:hover{border-color:#d8a795;background:#fdf7f4;color:#a9523c}
+.rich-toolbar button:active{transform:translateY(1px)}
+.rich-toolbar button:focus-visible{outline:2px solid #cc785f;outline-offset:2px}
+.visual-editor-wrap{width:100%;border:1px solid #e3e4e7;border-radius:8px;background:#fff;overflow:hidden}
+.visual-editor-canvas{min-height:220px;padding:14px 16px;outline:none;color:var(--ink);font-size:14px;line-height:1.75;overflow-wrap:anywhere}
+.visual-editor-canvas:focus{box-shadow:inset 0 0 0 2px #cc785f35}
+.visual-editor-canvas:empty:before{content:'在这里撰写正文…';color:#a0a2a8;pointer-events:none}
+.visual-editor-canvas p{margin:.55em 0}
+.visual-editor-canvas h1,.visual-editor-canvas h2,.visual-editor-canvas h3{line-height:1.35;margin:1em 0 .45em}
+.visual-editor-canvas blockquote{margin:1em 0;padding:.35em 1em;border-left:3px solid #d89a87;background:#fdf9f7;color:#686b74}
+.visual-editor-canvas pre{padding:12px;overflow:auto;border-radius:7px;background:#f3f3f4}
+/* 上传的大图不再占满整行：限制到正文宽度内的一小片并自动居中。 */
+.visual-editor-canvas img,.visual-editor-canvas video{display:block;width:auto;height:auto;max-width:min(100%,520px);max-height:360px;margin:12px auto;border-radius:10px;object-fit:contain}
+/* 编辑态仍要看得见被隐藏的内容，否则无法再次选中取消；用虚线框标出来。 */
+.visual-editor-canvas [data-lg-hidden="1"]{display:inline!important;opacity:.55;outline:1px dashed #d89a87;outline-offset:2px}
+.visual-editor-canvas a{color:#ad6049;text-decoration:underline}
+.visual-editor-canvas table{border-collapse:collapse;max-width:100%;overflow:auto}
+.visual-editor-canvas th,.visual-editor-canvas td{border:1px solid #dedfe2;padding:6px 9px}
+.visual-editor-source{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+@media(max-width:640px){.rich-toolbar{gap:4px}.rich-toolbar button{min-height:40px;padding:0 9px;font-size:.8rem}.visual-editor-canvas{padding:12px;font-size:15px}.visual-editor-canvas img,.visual-editor-canvas video{max-height:240px}}
+@media(prefers-reduced-motion:reduce){.rich-toolbar button{transition:none}}

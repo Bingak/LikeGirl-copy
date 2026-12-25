@@ -1,0 +1,164 @@
+.col-md-12 {
+  grid-column: span 12;
+}
+
+.col-md-11 {
+  grid-column: span 11;
+}
+
+.col-md-10 {
+  grid-column: span 10;
+}
+
+.col-md-9 {
+  grid-column: span 9;
+}
+
+.col-md-8 {
+  grid-column: span 8;
+}
+
+.col-md-7 {
+  grid-column: span 7;
+}
+
+.col-md-6 {
+  grid-column: span 6;
+}
+
+.col-md-5 {
+  grid-column: span 5;
+}
+
+.col-md-4 {
+  grid-column: span 4;
+}
+
+.col-md-3 {
+  grid-column: span 3;
+}
+
+.col-md-2 {
+  grid-column: span 2;
+}
+
+.col-md-1 {
+  grid-column: span 1;
+}
+
+.central,
+.central.maxW95 {
+  width: 830px;
+  margin: 2rem auto;
+  padding: 1rem;
+  box-sizing: border-box;
+}
+
+.header-wrap {
+  height: 5rem;
+  z-index: 9999;
+}
+
+.lgnewui-mobile-nav-root {
+  display: none;
+}
+
+div#homePage {
+  width: 90%;
+}
+
+.Width_limit_10rem {
+  padding: 0 10rem;
+}
+
+.pointList .point {
+  width: 30px;
+  height: 6px;
+}
+
+.Width_limit_10rem {
+  padding: 0 3rem;
+}
+
+.sm-x-block {
+  display: none;
+}
+
+.leva_sm_x {
+  display: none;
+}
+
+
+.NavItemBtnHide {
+  display: block;
+}
+
+img.lazy.img_img.col-lg-4.col-md-4.col-sm-4.col-sm-x-4 {
+  width: 100% !important;
+  aspect-ratio: 1 / 1 !important;
+}
+
+.Photo.row .PhotoCard {
+  width: 450px;
+}
+
+.Photo.row {
+  margin: auto;
+  margin-bottom: 2rem;
+}
+
+.CityHide {
+  display: inline;
+}
+
+#md-view .plyr--video {
+  width: 60%;
+  height: 100%;
+}
+
+#md-view iframe {
+  width: 50%;
+  height: 700px;
+}
+
+.PreviousPage{
+  left: 5rem;
+}
+
+.div_marb_7rem{
+  margin-top: 6rem;
+}
+
+
+#isAdminIcon {
+  top: 30vh;
+  right: 1rem;
+  bottom: auto;
+}
+
+.avatarArea .lgewui-head-avatar-status-text {
+  font-size: .95rem;
+}
+.avatarArea .lgewui-head-avatar-gender-icon {
+  width: 32px;
+  height: 32px;
+  padding: 5px;
+}
+.avatarArea .lgewui-head-avatar-gender-icon .lucide {
+  width: 18px;
+  height: 18px;
+}
+.avatarArea .lgewui-head-avatar-mood,
+.avatarArea .lgewui-head-avatar-location {
+  font-size: 0.8rem;
+  padding: 0.18rem 0.55rem;
+}
+.avatarArea .lgewui-head-avatar-mood .lucide,
+.avatarArea .lgewui-head-avatar-location .lucide {
+  width: 13px;
+  height: 13px;
+}
+.avatarArea .lgewui-head-avatar-status-text .lucide {
+  width: 16px;
+  height: 16px;
+}

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="男方默认头像">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#b8d8ff"/>
+      <stop offset="1" stop-color="#5b8def"/>
+    </linearGradient>
+  </defs>
+  <rect width="240" height="240" rx="120" fill="url(#bg)"/>
+  <circle cx="120" cy="91" r="43" fill="#fff" fill-opacity=".94"/>
+  <path d="M42 222c0-52 32-86 78-86s78 34 78 86" fill="#fff" fill-opacity=".94"/>
+  <path d="M84 83c6-34 26-48 45-48 23 0 42 18 44 52-20-10-42-16-89-4z" fill="#fff" fill-opacity=".38"/>
+</svg>

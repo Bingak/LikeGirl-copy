@@ -1,0 +1,27 @@
+{
+  "status": "success",
+  "data": {
+    "id": 1,
+    "settings": {
+      "colors": {
+        "male": {
+          "bg": "#23C891",
+          "text": "#FFFFFF"
+        },
+        "female": {
+          "bg": "#303030",
+          "text": "#FFFFFF"
+        }
+      },
+      "avatars": {
+        "male": "/Style/img/avatar-boy.svg",
+        "female": "/Style/img/avatar-girl.svg"
+      },
+      "customAvatar": true,
+      "dialogueName": "",
+      "endingText": "我们的故事，还在继续。",
+      "swapViewpoint": false
+    },
+    "dialogues": []
+  }
+}

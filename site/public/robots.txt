@@ -1,0 +1,7 @@
+# LGNewUI Robots.txt
+User-agent: *
+Allow: /
+Disallow: /panel
+
+# 站点地图
+Sitemap: /sitemap.php

@@ -1,0 +1,318 @@
+.col-lg-12 {
+  grid-column: span 12;
+}
+
+.col-lg-11 {
+  grid-column: span 11;
+}
+
+.col-lg-10 {
+  grid-column: span 10;
+}
+
+.col-lg-9 {
+  grid-column: span 9;
+}
+
+.col-lg-8 {
+  grid-column: span 8;
+}
+
+.col-lg-7 {
+  grid-column: span 7;
+}
+
+.col-lg-6 {
+  grid-column: span 6;
+}
+
+.col-lg-5 {
+  grid-column: span 5;
+}
+
+.col-lg-4 {
+  grid-column: span 4;
+}
+
+.col-lg-3 {
+  grid-column: span 3;
+}
+
+.col-lg-2 {
+  grid-column: span 2;
+}
+
+.col-lg-1 {
+  grid-column: span 1;
+}
+
+.central {
+  width: 1180px;
+  margin: 2rem auto;
+  padding: 1rem;
+  box-sizing: border-box;
+}
+
+.central-800 {
+  width: 800px;
+}
+
+.central-6 {
+  width: 600px;
+}
+
+.central-600 {
+  width: 800px;
+  border-radius: 2rem;
+  padding: 0;
+}
+
+.w125 {
+  width: 100% !important;
+}
+
+div#pjax-container {
+  width: 80%;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.central,
+.central.maxW95 {
+  width: 100%;
+}
+
+.Width_limit_20rem {
+  padding: 0 20rem;
+}
+
+.Width_limit_10rem {
+  padding: 0 10rem;
+}
+
+.bg-img .middle {
+  padding: 7rem 5rem 7rem;
+}
+
+.header-wrap {
+  height: 5rem;
+  z-index: 9999;
+}
+
+.lgnewui-mobile-nav-root {
+  display: none;
+}
+
+.pointList .point {
+  width: 16px;
+  height: 6px;
+}
+
+.bg-img .middle img {
+  width: 13rem;
+  height: 13rem;
+}
+
+.sm-x-block {
+  display: none;
+}
+
+.lg_20rem {
+  padding: 0 20rem;
+}
+
+.leva_sm_x {
+  display: none;
+}
+
+/* .div_marb_7rem {
+  margin-bottom: 2rem !important;
+} */
+
+.gallery {
+  padding: 0rem 10rem;
+  box-sizing: border-box;
+}
+
+
+img.lazy.img_img.col-lg-4.col-md-4.col-sm-4.col-sm-x-4 {
+  width: 100% !important;
+  aspect-ratio: 1 / 1 !important;
+}
+
+#show_mes {
+  padding: 0 20rem;
+}
+
+/* .Width_limit_10rem.leav {
+  padding: 0 20rem;
+} */
+
+.content_a ul li {
+  text-align: center;
+}
+
+.img_list .lovelist_img {
+  width: 350px !important;
+  height: 100% !important;
+}
+
+.card.leav_from {
+  padding: 0 10rem;
+}
+
+.central-600 {
+  width: 700px;
+}
+
+.mian_music {
+  width: 400px !important;
+  margin: 1.5rem 0 !important;
+}
+
+.central .little_texts .info {
+  padding-left: 1.8rem !important;
+}
+
+.little_texts .file img {
+  width: 50%;
+  display: block;
+  margin: 1.5rem auto;
+}
+
+div#homePage {
+  width: 70%;
+  border-radius: 1.3rem;
+}
+
+div#homePage ul.list.mask_black,
+div#homePage ul.list.mask_black li.item,
+ul.mask_black::before {
+  border-radius: 1.3rem;
+}
+
+div#homePage[data-Fullscreen] {
+  height: 800px;
+}
+
+.leav #show_mes {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  top: 5vh;
+  transform: translate(-50%);
+  z-index: 10002;
+}
+
+.card #md-view {
+  padding: 0 4rem;
+}
+
+
+.NavItemBtnHide {
+  display: block;
+}
+
+.row .ios_page {
+  margin: 0;
+}
+
+.Photo.row .PhotoCard {
+  width: 500px;
+}
+
+.Photo.row {
+  margin: auto;
+  margin-bottom: 2rem;
+}
+
+.CityHide {
+  display: inline;
+}
+
+#md-view .plyr--video {
+  width: 60%;
+  height: 100%;
+  margin: 0 auto;
+}
+
+#md-view iframe {
+  width: 75vh;
+  height: 700px;
+}
+
+div#ConventionPhoto {
+  height: 500px;
+  width: 80%;
+  margin: 1rem auto;
+}
+
+.wrap[data-Fullscreen] .pointList {
+  bottom: 85px;
+}
+
+div#homePage[data-Fullscreen] .bg-wrap.central.limg {
+  width: 70%;
+}
+
+.video-player {
+  height: 500px;
+}
+
+.gallery img {
+  min-height: 360px;
+}
+
+.PreviousPage {
+  left: 10rem;
+}
+
+#NavBtnList {
+  right: 3.5rem;
+  bottom: 6rem;
+}
+
+.Photo.row {
+  padding: 2rem;
+}
+
+.div_marb_7rem {
+  margin-top: 8rem;
+}
+
+#isAdminIcon {
+  top: 30vh;
+  bottom: auto;
+  right: 1.5rem;
+}
+
+.avatarArea .lgewui-head-avatar-status-text {
+  font-size: 1.1rem;
+}
+.avatarArea .lgewui-head-avatar-divider {
+  width: 4.5rem;
+}
+.avatarArea .lgewui-head-avatar-gender-icon {
+  width: 36px;
+  height: 36px;
+  padding: 6px;
+}
+.avatarArea .lgewui-head-avatar-gender-icon .lucide {
+  width: 20px;
+  height: 20px;
+}
+.avatarArea .lgewui-head-avatar-mood,
+.avatarArea .lgewui-head-avatar-location {
+  font-size: 0.85rem;
+  padding: 0.35rem 0.6rem;
+  gap: 0.3rem;
+}
+.avatarArea .lgewui-head-avatar-mood .lucide,
+.avatarArea .lgewui-head-avatar-location .lucide {
+  width: 14px;
+  height: 14px;
+}
+.avatarArea .lgewui-head-avatar-status-text .lucide {
+  width: 18px;
+  height: 18px;
+}

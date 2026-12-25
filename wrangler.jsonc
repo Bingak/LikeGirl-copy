@@ -1,0 +1,93 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "likegirl-template",
+  "main": "./deploy/worker/index.js",
+  "compatibility_date": "2025-01-01",
+  "assets": {
+    "directory": "./deploy/worker/assets",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/*",
+      "!/assets/css/*",
+      "!/assets/js/*",
+      "!/Style/*",
+      "!/uploads/*.jpg",
+      "!/uploads/*.jpeg",
+      "!/uploads/*.png",
+      "!/uploads/*.webp",
+      "!/uploads/*.avif",
+      "!/uploads/*.gif",
+      "!/uploads/*.svg",
+      "!/uploads/*.ico",
+      "!/OwO/*",
+      "!/*.css",
+      "!/*.js",
+      "!/*.png",
+      "!/*.jpg",
+      "!/*.jpeg",
+      "!/*.gif",
+      "!/*.webp",
+      "!/*.svg",
+      "!/*.ico",
+      "!/*.woff2",
+      "!/*.woff",
+      "!/*.ttf",
+      "!/*.txt",
+      "!/*.xml",
+      "!/*.json"
+    ]
+  },
+  "vars": {
+    "GITHUB_REPO": "your-github-name/LikeGirl-copy",
+    "GITHUB_BRANCH": "main",
+    "TURNSTILE_SITE_KEY": ""
+  },
+  "observability": {
+    "enabled": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "likegirl-content-template",
+      "database_id": "00000000-0000-0000-0000-000000000000"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "ENGAGEMENT",
+        "class_name": "Engagement"
+      },
+      {
+        "name": "MESSAGES",
+        "class_name": "Messages"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "engagement-v1",
+      "new_sqlite_classes": [
+        "Engagement"
+      ]
+    },
+    {
+      "tag": "messages-v1",
+      "new_sqlite_classes": [
+        "Messages"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "pattern": "love.example.com/*",
+      "zone_name": "example.com"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA_R2",
+      "bucket_name": "likegirl-media-template"
+    }
+  ]
+}

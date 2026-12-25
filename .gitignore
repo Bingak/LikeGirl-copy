@@ -1,0 +1,42 @@
+# Dependencies and local tooling
+node_modules/
+.wrangler/
+.dev.vars
+.env
+*.log
+
+# Local map credentials used by scripts/build_site.py when env vars are absent
+.map-credentials.json
+
+# Local build output (produced by scripts/build_site.py)
+.build/
+deploy/worker/assets/
+deploy/worker/src/*.generated.js
+
+# Legacy mirrors, one-off scripts and other material not needed to build the site
+Old/
+
+# Local verification scratch space
+.tmpcheck/
+
+# Python
+__pycache__/
+*.pyc
+*.sqlite3*
+
+# Local tooling state
+.dsh-vision-router/
+
+# Scratch artifacts from verification and patching
+.tmp-*/
+.tmp-*.json
+.dtmp-*.py
+lg-album-dom.tmp.html
+
+# Local debug/verification scratch (never commit)
+.dtmp-dbg/
+.dtmp-verify/
+.dtmp-*/
+
+# One-click deployment state (contains IDs only; credentials are never stored)
+.likegirl-deploy.json

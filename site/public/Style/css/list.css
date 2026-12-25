@@ -1,0 +1,186 @@
+/*!
+ *      _      ____ _   _ _____ _    _ _   _ ___
+ *     | |    / ___| \ | | ____| |  | | | | |_ _|
+ *     | |   | |  _|  \| |  _| | |  | | | | || |
+ *     | |___| |_| | |\  | |___| |__| | |_| || |
+ *     |_____|\____|_| \_|_____|____/ \___/|___|
+ *
+ *      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ *
+ * Project      : LGNewUi
+ * Author       : Ki
+ * Last Updated : 2026-03-31
+ * Description  : A private place to preserve love, memory, and the
+ *                years shared between two people.
+ *
+ * Copyright (c) 2022-2026 by Ki. All Rights Reserved.
+ *
+ * Type         : Native PHP web application built with PHP, HTML,
+ *                CSS, JavaScript, and selected third-party libraries.
+ * License      : This project is licensed for personal couple-record
+ *                use only.
+ * Restriction  : Commercial, corporate, organizational, platform,
+ *                or enterprise use is strictly prohibited.
+ * Restriction  : Redistribution, modification, repackaging, resale,
+ *                or unauthorized public deployment without explicit
+ *                written permission is strictly prohibited.
+ *
+ * Official Authorization Site:
+ * https://auth-love.kikiw.cn/
+ *
+ * Warning      : LGNewUi is an original work. Any unauthorized
+ *                copying, scraping, resale, redistribution, or
+ *                commercial use is forbidden.
+ * Notice       : Development and long-term maintenance require
+ *                substantial time and effort. Please respect the
+ *                work involved and the applicable authorization terms.
+ *
+ */
+.central .list_texts {
+  background: #fff;
+  padding: 2rem 0;
+  border-radius: 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-shadow: 0 8px 12px #ebedf0;
+  border: 1px solid rgba(208, 206, 206, 0.6) !important;
+}
+.central .list_texts .top-title {
+  font-size: 1.5rem;
+  line-height: 4rem;
+  font-family: 'Noto Serif SC Web', 'Noto Serif SC', serif;
+  font-weight: 700;
+}
+.list_texts img{
+  width: 100%;
+  height: 100%;
+    box-shadow: 0 4px 8px 0 rgb(28 31 33 / 15%);
+    border-radius: 12px;
+  border: 1px solid rgba(208, 206, 206, 0.6) !important;
+  margin: 1.5rem 0;
+}
+.list_texts img:hover{
+    /*cursor: pointer;*/
+    cursor:url(../cur/hover.cur), pointer;
+}
+.row .card .list_texts {
+  padding: 2rem 2rem;
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  box-sizing: border-box;
+}
+.row .card .list_texts .lovelist {
+  transition: height 2s;
+  width: 100%;
+  line-height: 3rem;
+}
+.row .card .list_texts .lovelist .open {
+  border-bottom: 1px solid rgba(208, 206, 206, 0.6) !important;
+  cursor: pointer;
+}
+.row .card .list_texts .lovelist .open .hied {
+  display: none;
+  width: 100%;
+  height: 100%;
+  transition: all 0.1s linear;
+}
+.row .card .list_texts i {
+  font-style: normal;
+  margin-right: 0.8rem;
+  font-size: 1.8rem;
+}
+.row .card .list_texts .air {
+  color: #ddd;
+}
+.row .card .list_texts .com {
+  color: #19ffa0;
+}
+.row .card .list_texts span {
+  font-size: 1.3rem;
+  font-family: 'Noto Serif SC Web', 'Noto Serif SC', serif;
+  font-weight: 700;
+}
+.open img{
+  width: 100%;
+  height: 100%;
+  border-radius: 1rem;
+  box-shadow: 0 2px 12px #ebedf07a;
+  border: 1px solid rgba(208, 206, 206, 0.6) !important;
+  margin: 1.5rem 0;
+}
+
+.ding_icon {
+  position: absolute;
+  right: 2rem;
+  top: 1rem;
+}
+
+.ding_icon svg {
+  width: 4rem;
+  height: 4rem;
+}
+
+.list_env {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.list_env .list_num {
+  padding: 0.5rem 1rem;
+  color: #fff;
+  border-radius: 0.5rem;
+  display: inline-block;
+  font-family: 'Noto Serif SC Web', 'Noto Serif SC', serif;
+  font-weight: 400;
+  font-size: 1.3rem;
+  letter-spacing: 1px;
+  color: #fa5c7c;
+  border: 1px solid #fa5c7c;
+}
+
+.list_env .list_num:hover {
+  color: #fff;
+  background-color: #fa5c7c;
+  border-color: #fa5c7c;
+  cursor: pointer;
+}
+
+.icon {
+  width: 1.5em;
+  height: 1.5em;
+  vertical-align: -0.3em;
+  fill: currentColor;
+  overflow: hidden;
+}
+
+li.cike {
+  border-bottom: none !important;
+  position: relative;
+}
+
+li {
+  list-style-type: none;
+}
+
+.cike:hover {
+  cursor: pointer;
+  cursor: url(../../Style/cur/hover.cur), pointer;
+}
+
+.img_list .content_a {
+  background: #f5f5f5!important;
+  padding: 0.8rem 1rem;
+}
+
+span.weisc {
+  padding: 0.4rem 1rem;
+  border-radius: 0.5rem;
+  display: inline-block;
+  text-align: center;
+  margin: 0.5rem 0;
+  margin-top: 1rem;
+  color: #ffbc00;
+  border: 1px solid #ffbc00;
+}

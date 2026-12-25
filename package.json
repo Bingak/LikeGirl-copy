@@ -1,0 +1,15 @@
+{
+  "name": "likegirl-site",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Self-contained personal site template deployed as a Cloudflare Worker",
+  "scripts": {
+    "build": "python3 scripts/build_site.py",
+    "preview": "wrangler dev",
+    "deploy": "python3 scripts/build_site.py && wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.170.0"
+  }
+}

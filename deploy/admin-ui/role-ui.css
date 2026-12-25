@@ -1,0 +1,187 @@
+
+.role-select-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.role-choices{display:grid;grid-template-columns:1fr;gap:9px;margin:0 0 18px}.role-choice{display:grid;grid-template-columns:42px 1fr 20px;align-items:center;gap:12px;padding:11px 13px;border:1px solid #e8e4e1;border-radius:11px;background:linear-gradient(120deg,#fff,#fdfaf8);text-align:left;color:#42434a;transition:transform .22s,border .22s,box-shadow .22s}.role-choice:hover{transform:translateY(-2px);box-shadow:0 10px 22px #493b3212}.role-choice.selected{border-color:#cd8c77;box-shadow:0 0 0 3px #cc785f16,0 9px 20px #493b3210}.role-avatar{width:40px;height:40px;display:grid;place-items:center;border-radius:13px;font:700 17px Manrope,sans-serif}.boy-avatar{background:linear-gradient(145deg,#f6d8c9,#d89379);color:#824b3c}.girl-avatar{background:linear-gradient(145deg,#e1d9f4,#aa91d0);color:#594678}.role-choice strong,.role-choice small{display:block}.role-choice strong{font-size:12px}.role-choice small{margin-top:2px;color:#99949a;font-size:10px}.role-check{display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:#f2efed;color:transparent;font-size:11px}.role-choice.selected .role-check{background:#cc785f;color:white}.login-card{animation:login-arrive .6s cubic-bezier(.2,.8,.2,1) both}.login-aside{animation:aside-arrive .8s ease both}.aside-orbit{animation:orbit-drift 18s ease-in-out infinite alternate}.orbit-two{animation-duration:23s;animation-direction:alternate-reverse}.aside-spark{animation:spark-float 5s ease-in-out infinite}.workspace{position:relative}.workspace-backdrop{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1}.workspace-backdrop span{position:absolute;width:300px;height:300px;border-radius:50%;filter:blur(90px);opacity:.12;background:#df9a81}.workspace-backdrop span:first-child{right:-120px;top:80px}.workspace-backdrop span:last-child{left:250px;bottom:-180px;background:#c3a6d5}.section-intro,.array-group,.object-group,.field-row{animation:content-in .4s both}.array-item:nth-child(2){animation-delay:.03s}.array-item:nth-child(3){animation-delay:.06s}.nav-item{transition:transform .18s ease,background .18s,color .18s}.nav-item:hover{transform:translateX(2px)}.button:focus-visible,.role-choice:focus-visible{outline:3px solid #cc785f50;outline-offset:2px}@keyframes login-arrive{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}@keyframes aside-arrive{from{opacity:0;transform:scale(1.025)}to{opacity:1;transform:scale(1)}}@keyframes orbit-drift{to{transform:translate(12px,18px) rotate(-12deg)}}@keyframes spark-float{50%{transform:translateY(-9px) rotate(14deg)}}@keyframes content-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}.moderation-queue{display:grid;gap:10px;margin-top:12px;max-height:320px;overflow:auto}.moderation-item{padding:12px;border:1px solid #eee7e3;border-radius:10px;background:#fff}.moderation-meta{font-size:11px;color:#888}.moderation-item p{margin:6px 0 10px;font-size:13px;line-height:1.6;white-space:pre-wrap;word-break:break-word}.moderation-actions{display:flex;gap:8px}.location-picker{margin-top:10px;padding:12px;border:1px solid #e9e2df;border-radius:12px;background:#fffaf8}.location-search-row{display:flex;gap:8px;align-items:center}.location-results{margin-top:10px;border-radius:9px;overflow:hidden}.location-results__scroller{display:grid;gap:7px;max-height:min(46vh,360px);overflow:auto;overscroll-behavior:contain;padding:1px;touch-action:pan-y;scrollbar-gutter:stable}.location-results__scroller:focus-visible{outline:2px solid #cc785f66;outline-offset:2px}.location-result{display:grid;gap:4px;width:100%;padding:10px 12px;border:1px solid #eee7e3;border-radius:9px;background:#fff;text-align:left;color:#45414a}.location-result:hover{border-color:#cd8c77;background:#fff8f5}.location-result strong{font-size:13px}.location-result span{font-size:11px;color:#777}.location-help{margin:8px 0 0;line-height:1.6}@media(max-width:600px){.location-search-row{align-items:stretch;flex-direction:column}.location-search-row .button{width:100%}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+.lg-modal{border:1px solid #e8e4e1;border-radius:16px;padding:0;background:linear-gradient(180deg,#fffdfc,#fdf7f4);color:#42434a;box-shadow:0 22px 60px #493b3226;max-width:min(92vw,460px);width:100%;font-family:Manrope,'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;animation:dialog-arrive .24s cubic-bezier(.2,.8,.2,1) both}.lg-modal::backdrop{background:#241b17a8;backdrop-filter:blur(3px)}.lg-modal__head{padding:20px 22px 0}.lg-modal__heading .eyebrow{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#cc785f;font-weight:700}.lg-modal__heading h2{margin:4px 0 0;font:700 19px Manrope,sans-serif;color:#292c34}.lg-modal__body{padding:14px 22px 8px}.lg-modal__desc{margin:0 0 14px;font-size:12px;line-height:1.6;color:#777}.lg-modal__field{display:grid;gap:6px;margin-bottom:14px}.lg-modal__label{font-size:12px;font-weight:600;color:#5b5560}.lg-modal__input{width:100%;box-sizing:border-box}.lg-modal__message{margin:2px 0 0;min-height:1em}.lg-modal__actions{display:flex;justify-content:flex-end;gap:10px;padding:8px 22px 20px}.lg-modal__actions .button{min-width:88px;justify-content:center}
+.settings-dialog{animation:dialog-arrive .24s cubic-bezier(.2,.8,.2,1) both}.loading-overlay{animation:overlay-in .2s ease both}.loading-text{animation:logo-breathe 2.4s ease-in-out infinite}.nav-group{animation:content-in .3s both}@keyframes dialog-arrive{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}@keyframes overlay-in{from{opacity:0}to{opacity:1}}
+
+/* Live visitor messages panel inside the 留言 section */
+.live-messages{margin:0 0 22px;padding:18px 20px;border:1px solid var(--line,#e9e9eb);border-radius:16px;background:linear-gradient(180deg,#fffdfc,#fdf7f4);box-shadow:0 8px 24px rgba(204,120,95,.06)}
+.live-messages__head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.live-messages__head h2{margin:0;font:700 16px Manrope,sans-serif;color:var(--ink,#292c34)}
+.live-messages__head .button{margin-left:auto}
+.live-messages__list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.live-messages__item{padding:12px 14px;border:1px solid var(--line,#e9e9eb);border-radius:12px;background:#fff}
+.live-messages__meta{font:600 11px 'DM Sans',sans-serif;letter-spacing:.02em;color:var(--accent,#cc785f)}
+.live-messages__body{margin:6px 0 0;font:400 14px/1.6 'DM Sans',sans-serif;color:var(--ink,#292c34);word-break:break-word}
+.live-messages__empty{margin:0;padding:14px;border:1px dashed var(--line,#e9e9eb);border-radius:12px;color:#9a8d86;font:500 13px 'DM Sans',sans-serif;text-align:center}
+@media(max-width:600px){.live-messages{padding:14px;border-radius:14px}.live-messages__head .button{margin-left:0;width:100%}}
+
+/* Section transition so switching columns never feels like a flash */
+@keyframes section-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.editor>.section-intro,.editor>.field-row,.editor>.array-editor,.editor>.array-item,.editor>.media-upload-card,.editor>.live-messages{animation:section-in .22s ease both}
+@media(prefers-reduced-motion:reduce){.editor>*{animation:none!important}}
+
+/* 相册批量上传面板：与后台其余卡片同一套圆角与配色 */
+.batch-upload{padding:18px 20px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(180deg,#fffdfc,#fdf8f6);box-shadow:0 8px 24px rgba(204,120,95,.06);margin-bottom:22px}
+.batch-upload__head h2{margin:0 0 4px;font-size:14px;letter-spacing:.01em;color:var(--ink)}
+.batch-upload__hint{margin:0 0 14px;font-size:11px;line-height:1.6;color:#8c8a88}
+.batch-upload__controls{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
+.batch-upload__field{display:flex;flex-direction:column;gap:6px;min-width:150px}
+.batch-upload__field--files{flex:1 1 220px;min-width:180px}
+.batch-upload__label{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#a2705f}
+.batch-upload__album{min-width:170px}
+.batch-upload__range{width:150px;accent-color:var(--accent)}
+.batch-upload__output{font-size:11px;color:#7b7d84;font-variant-numeric:tabular-nums}
+.batch-upload__picker{font-size:12px;padding:8px 0}
+.batch-upload__actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+.batch-upload__status{margin:0;font-size:11px;color:#8c8a88}
+.batch-upload__list{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto}
+.batch-upload__row{display:grid;grid-template-columns:minmax(0,1fr) 90px auto;gap:10px;align-items:center;font-size:11px;color:#7b7d84}
+.batch-upload__name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.batch-upload__bar{height:4px;border-radius:99px;background:#f0eae8;overflow:hidden}
+.batch-upload__fill{display:block;height:100%;width:0;background:linear-gradient(90deg,#d8947a,#cc785f);transition:width .2s ease}
+.batch-upload__state{font-variant-numeric:tabular-nums;white-space:nowrap}
+.batch-upload__row.is-done .batch-upload__state{color:#4e9076}
+.batch-upload__row.is-failed .batch-upload__state{color:#b5453e}
+@media(max-width:600px){.batch-upload{padding:14px;border-radius:14px}.batch-upload__controls{gap:12px}.batch-upload__field--files{flex:1 1 100%}.batch-upload__row{grid-template-columns:minmax(0,1fr) auto;row-gap:4px}.batch-upload__bar{grid-column:1/-1}.batch-upload__actions .button{flex:1 1 100%;justify-content:center}}
+@media(prefers-reduced-motion:reduce){.batch-upload__fill{transition:none}}
+.live-messages__item.is-hidden { opacity: .62 }
+.live-messages__item.is-hidden .live-messages__body { text-decoration: line-through }
+.live-messages__actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px }
+.live-messages__actions .button { min-height: 28px; padding: 0 9px; font-size: 11px }
+.live-messages__body .emoji { width: 20px; height: 20px; vertical-align: -4px }
+.moderation-body .emoji { width: 20px; height: 20px; vertical-align: -4px }
+@media(max-width:600px) { .live-messages__actions { gap: 4px } .live-messages__actions .button { flex: 1 1 auto; justify-content: center } }
+
+/* 相册详情管理：照片墙与批量操作 */
+.album-manager{margin:0 0 22px;padding:18px 20px;border:1px solid var(--line,#e9e9eb);border-radius:16px;background:linear-gradient(180deg,#fffdfc,#fdf8f6);box-shadow:0 8px 24px rgba(204,120,95,.06)}
+.album-manager__head h2{margin:0 0 4px;font-size:14px;letter-spacing:.01em;color:var(--ink,#292c34)}
+.album-manager__hint{margin:0 0 14px;font-size:11px;line-height:1.6;color:#8c8a88}
+.album-manager__list{display:flex;flex-direction:column;gap:12px}
+.album-manager__album{border:1px solid #eee7e3;border-radius:12px;background:#fff;overflow:hidden}
+.album-manager__album-head{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;font-size:13px;font-weight:600;color:var(--ink,#292c34);list-style:none}
+.album-manager__album-head::-webkit-details-marker{display:none}
+.album-manager__album-head::before{content:'▸';color:var(--accent,#cc785f);font-size:11px;transition:transform .18s}
+.album-manager__album[open] .album-manager__album-head::before{transform:rotate(90deg)}
+.album-manager__album-name{flex:1}
+.album-manager__album-place{flex:0 1 auto;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:400;color:var(--muted,#8c8a88)}
+@media(max-width:600px){.album-manager__album-place{max-width:30%}}
+.album-manager__album-body{padding:4px 14px 16px}
+.album-manager__toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.album-manager__status{margin:0 0 8px;font-size:11px;color:var(--accent,#cc785f)}
+.album-manager__empty{margin:10px 0;padding:18px;border:1px dashed var(--line,#e9e9eb);border-radius:10px;color:#9a8d86;font-size:12px;text-align:center}
+.album-manager__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px}
+.album-manager__tile{position:relative;border:1px solid #eee7e3;border-radius:10px;background:#fdfaf8;overflow:hidden;transition:box-shadow .18s,transform .18s}
+.album-manager__tile:hover{box-shadow:0 8px 18px rgba(41,44,52,.12);transform:translateY(-2px)}
+.album-manager__tile-check{position:absolute;top:6px;left:6px;z-index:2;width:18px;height:18px;accent-color:var(--accent,#cc785f)}
+.album-manager__tile-visual{position:relative;width:100%;height:120px;background:#f2eeec;display:grid;place-items:center;overflow:hidden}
+.album-manager__tile-visual img{width:100%;height:100%;object-fit:cover}
+.album-manager__tile-visual video{width:100%;height:100%;object-fit:cover;background:#292d34}
+.album-manager__tile-placeholder{font-size:30px;color:#c9c2bf}
+.album-manager__video-badge{position:absolute;bottom:6px;right:6px;padding:2px 6px;border-radius:6px;background:rgba(41,44,52,.72);color:#fff;font-size:10px}
+.album-manager__tile-meta{display:flex;justify-content:space-between;gap:6px;padding:6px 8px;font-size:10px;color:#8c8a88}
+.album-manager__tile-index{font-weight:600;color:var(--accent,#cc785f)}
+.album-manager__tile-actions{display:flex;gap:6px;padding:0 8px 8px;opacity:0;max-height:0;overflow:hidden;transition:opacity .18s,max-height .18s}
+.album-manager__tile:hover .album-manager__tile-actions,.album-manager__tile:focus-within .album-manager__tile-actions{opacity:1;max-height:46px}
+.album-manager__tile-actions .button{flex:1;min-height:28px;padding:0 6px;font-size:10px}
+.album-manager__all{margin-top:22px;padding-top:18px;border-top:1px solid #eee7e3}
+.album-manager__all-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:10px}
+.album-manager__all-head h3{flex:1 0 100%;margin:0;font-size:14px;color:var(--ink,#292c34)}
+.album-manager__filter{min-width:180px;max-width:260px;flex:1 1 220px}
+.album-manager__filter .lg-dropdown__trigger{min-height:38px;padding:8px 10px;font-size:12px}
+.album-manager__filter-select,.album-manager__search{width:100%;min-width:0;padding:8px 10px;border:1px solid #e3e4e7;border-radius:7px;background:#fff;color:var(--ink,#292c34);font-size:12px}
+.album-manager__search-wrap{position:relative;display:flex;flex:1 1 220px;min-width:180px;max-width:260px}
+.album-manager__search{padding-right:34px}
+.album-manager__search-clear{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:28px;height:28px;border:0;border-radius:6px;background:transparent;color:#8c8a88;font-size:18px;cursor:pointer}
+.album-manager__search-clear:hover{background:#fbe9e2;color:var(--accent,#cc785f)}
+@media(max-width:600px){.album-manager{padding:14px;border-radius:14px}.album-manager__toolbar .button{flex:1 1 100%;justify-content:center}.album-manager__tile-actions{opacity:1;max-height:46px}.album-manager__all-head>*{max-width:none;width:100%}}
+
+/* 通用列表管理：搜索/筛选/新建/行编辑/批量删除 */
+.manage-list{margin:0 0 22px;padding:18px 20px;border:1px solid var(--line,#e9e9eb);border-radius:16px;background:linear-gradient(180deg,#fffdfc,#fdf8f6);box-shadow:0 8px 24px rgba(204,120,95,.06)}
+.manage-list__head{display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between}
+.manage-list__head h2{margin:0;font-size:14px;letter-spacing:.01em;color:var(--ink,#292c34)}
+.manage-list__toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.manage-list__search{min-width:190px;max-width:260px;font-size:12px}
+.manage-list__filters{display:flex;gap:4px}
+.manage-list__filter.is-active{border-color:var(--accent,#cc785f);background:#fbe9e2}
+.manage-list__status{margin:8px 0 0;font-size:11px;color:var(--accent,#cc785f)}
+.manage-list__pager,.album-manager__pager{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:8px 11px;border:1px solid #eee7e3;border-radius:10px;background:#fffdfc}
+.manage-list__pager-info,.album-manager__pager-info{font-size:11px;color:#8c8a88}
+.manage-list__pager-nav,.album-manager__pager-nav{display:flex;flex-wrap:wrap;gap:5px}
+.manage-list__table{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.manage-list__row{display:grid;grid-template-columns:20px 56px minmax(0,1fr) 130px 72px auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid #eee7e3;border-radius:12px;background:#fff;cursor:pointer;transition:border-color .18s,box-shadow .18s}
+.manage-list__row:hover{border-color:#d89a87;box-shadow:0 6px 16px rgba(41,44,52,.07)}
+.manage-list__check{width:18px;height:18px;accent-color:var(--accent,#cc785f)}
+.manage-list__thumb{width:56px;height:56px;border-radius:9px;overflow:hidden;background:#f2eeec;display:grid;place-items:center}
+.manage-list__thumb img{width:100%;height:100%;object-fit:cover}
+.manage-list__thumb-placeholder{font-size:20px;color:#c9c2bf}
+.manage-list__info{display:flex;flex-direction:column;gap:3px;min-width:0}
+.manage-list__title{font-size:13px;color:var(--ink,#292c34);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.manage-list__summary{font-size:11px;color:#8c8a88;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.manage-list__meta{display:flex;flex-direction:column;gap:2px;font-size:10px;color:#8c8a88}
+.manage-list__badge{justify-self:start;padding:3px 9px;border-radius:99px;background:#f2efed;color:#8c8a88;font-size:10px;white-space:nowrap}
+.manage-list__badge.is-done{background:#e7f4ee;color:#3f7a63}
+.manage-list__badge.is-pending{background:#fdf0e4;color:#a26b2f}
+.manage-list__actions{display:flex;gap:6px}
+.manage-list__editor{padding:12px 14px;border:1px solid #eee7e3;border-radius:12px;background:#fffdfc}
+.manage-list__empty{margin:10px 0;padding:18px;border:1px dashed var(--line,#e9e9eb);border-radius:12px;color:#9a8d86;font-size:12px;text-align:center}
+@media(max-width:760px){.manage-list{padding:14px;border-radius:14px}.manage-list__head{align-items:stretch}.manage-list__toolbar{width:100%}.manage-list__search{max-width:none;flex:1 1 100%}.manage-list__row{grid-template-columns:20px 52px minmax(0,1fr) auto;grid-template-areas:'check thumb info actions' '. thumb meta badge';row-gap:6px}.manage-list__check{grid-area:check}.manage-list__thumb{grid-area:thumb;width:52px;height:52px}.manage-list__info{grid-area:info}.manage-list__meta{grid-area:meta;flex-direction:row;gap:8px}.manage-list__badge{grid-area:badge}.manage-list__actions{grid-area:actions}.manage-list__actions .button{min-height:32px;padding:0 8px;font-size:11px}}
+
+/* 地点选择器：能搜索就自动填，当前地点只读展示 */
+.location-current{margin:10px 0 6px;padding:9px 12px;border-radius:10px;background:#fdf7f4;border:1px solid #f3e2da;color:#8a5a48;font-size:13px;line-height:1.55;word-break:break-word}
+@media(max-width:600px){.location-current{font-size:12px;padding:8px 10px}}
+.location-results__header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;color:#8b8189;font-size:11px}.location-results__toggle{border:0;background:none;color:#cc785f;font-size:11px;cursor:pointer;padding:2px 4px;border-radius:6px}.location-results__toggle:hover{background:#fff2ec}.location-results.is-collapsed .location-results__scroller{display:none}.location-results.is-collapsed{margin-top:4px}
+
+/* 新建相册 / 模态弹窗 / 站内提示：移动端与桌面端一致的站点风格 */
+.album-manager__head{position:relative;padding-right:120px;min-height:46px}
+.album-manager__new{position:absolute;right:0;top:0;white-space:nowrap}
+.lg-modal__input{min-height:42px;border:1px solid #e3e4e7;border-radius:9px;padding:9px 11px;background:#fff;color:var(--ink,#292c34);font:400 13px 'DM Sans','Manrope',sans-serif}
+.lg-modal__input:focus{border-color:#cc785f;box-shadow:0 0 0 3px #cc785f1c;outline:none}
+.lg-modal__actions .button{min-height:42px;border-radius:999px;padding:0 18px}
+.lg-chat-toast{position:fixed;left:50%;bottom:24px;z-index:9999;transform:translateX(-50%);max-width:min(90vw,420px);padding:12px 18px;border:1px solid #e8c4b7;border-radius:12px;background:#fffaf8;color:#b05c43;box-shadow:0 12px 32px #493b3226;font:600 13px 'DM Sans','Manrope',sans-serif;text-align:center}
+@media(max-width:768px){.album-manager__head{padding-right:0}.album-manager__new{position:static;width:100%;margin-top:10px}.lg-modal{max-width:94vw;max-height:90vh;overflow:auto}.lg-modal__head{padding:18px 16px 0}.lg-modal__body{padding:12px 16px 6px}.lg-modal__actions{padding:8px 16px 18px;flex-wrap:wrap}.lg-modal__actions .button{flex:1 1 120px}.lg-chat-toast{bottom:14px;left:12px;right:12px;transform:none;max-width:none}}
+
+/* 纪念日卡片：与前台首页一致的橙/蓝渐变，点击展开编辑 */
+.admin-loveday-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin:14px 0 6px}
+.admin-loveday-card{position:relative;overflow:hidden;border-radius:18px;padding:22px 20px 18px;color:#fff;cursor:pointer;box-shadow:0 18px 40px rgba(33,35,44,.16);transition:transform .18s ease,box-shadow .18s ease}
+.admin-loveday-card:hover{transform:translateY(-2px);box-shadow:0 22px 46px rgba(33,35,44,.2)}
+.admin-loveday-card:focus-visible{outline:3px solid #cc785f;outline-offset:3px}
+.admin-loveday-card.is-past{background:linear-gradient(135deg,#fb923c 0%,#f97316 100%)}
+.admin-loveday-card.is-future{background:linear-gradient(135deg,#60a5fa 0%,#3b82f6 100%)}
+.admin-loveday-card.is-active{box-shadow:0 0 0 3px #fff,0 0 0 6px rgba(204,120,95,.55),0 20px 44px rgba(33,35,44,.22)}
+.admin-loveday-sup{position:absolute;top:0;right:0;padding:.35rem 1rem;border-radius:0 18px 0 13px;background:rgba(0,0,0,.46);color:#fff;font-size:12px;font-weight:700;letter-spacing:3px;line-height:1}
+.admin-loveday-content{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.admin-loveday-left{display:flex;align-items:center;gap:14px;min-width:0}
+.admin-loveday-icon{display:flex;align-items:center;justify-content:center;flex:none;width:46px;height:46px;border-radius:15px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.22)}
+.admin-loveday-icon svg{width:22px;height:22px;fill:currentColor}
+.admin-loveday-copy{min-width:0}
+.admin-loveday-title{font-size:17px;font-weight:800;line-height:1.25;text-shadow:0 2px 4px rgba(0,0,0,.12);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.admin-loveday-date{margin-top:3px;color:rgba(255,255,255,.92);font-size:12px;line-height:1.4}
+.admin-loveday-right{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right;white-space:nowrap}
+.admin-loveday-count{display:inline-flex;align-items:flex-end;gap:3px;font-size:32px;font-weight:800;line-height:1;text-shadow:0 2px 10px rgba(0,0,0,.16)}
+.admin-loveday-unit{font-size:13px;font-weight:700;opacity:.92;margin-bottom:2px}
+.admin-loveday-sub{color:rgba(255,255,255,.86);font-size:11px}
+.admin-loveday-editor{margin-top:18px;padding:18px 20px 8px;border:1px solid #f1e4dd;border-radius:16px;background:#fffaf8}
+.admin-loveday-editor-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.admin-loveday-editor-head h3{flex:1;margin:0;font:700 15px Manrope,'DM Sans',sans-serif;letter-spacing:-.02em;color:#4a3f3b}
+.array-empty-hint{color:#9b9da4;font-size:11px}
+@media(max-width:640px){.admin-loveday-grid{grid-template-columns:1fr}.admin-loveday-card{padding:18px 16px 16px}.admin-loveday-count{font-size:26px}}
+.location-person-card{font-family:var(--lg-font-main,"Noto Serif SC"),"Noto Serif SC","Microsoft YaHei",serif}
+.location-person-card .location-person-name{margin:8px 0 4px;font-size:15px;font-weight:600;color:#42434a}
+.location-person-card .location-current-place{margin:0;font-size:13px;color:#777;line-height:1.6}
+.lg-modal__list{display:grid;gap:2px;max-height:min(48vh,320px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:4px;border:1px solid #f0d6ca;border-radius:12px;background:rgba(255,255,255,.72);box-shadow:inset 0 1px 2px rgba(112,57,39,.04)}
+.lg-modal__list:focus{outline:2px solid rgba(204,120,95,.35);outline-offset:2px}
+.lg-modal__list-item{display:flex;align-items:baseline;gap:10px;width:100%;box-sizing:border-box;border:0;border-radius:9px;background:transparent;padding:10px 12px;text-align:left;cursor:pointer;color:#42434a;font-family:var(--lg-font-main,'Noto Serif SC'),'Noto Serif SC','Songti SC','Noto Sans SC',serif;font-size:13.5px;line-height:1.5;transition:background .18s ease,color .18s ease}
+.lg-modal__list-item:hover{background:#fdf0ea}
+.lg-modal__list-item[aria-selected="true"]{background:linear-gradient(135deg,#fbeee6,#f8e2d7);color:#8a3f28}
+.lg-modal__list-item-label{flex:1 1 auto;min-width:0}
+.lg-modal__list-item-hint{flex:0 1 auto;max-width:46%;font-size:11.5px;color:#a98d80;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lg-modal__list-item-mark{flex:0 0 auto;color:#cc785f;font-weight:700;opacity:0;transition:opacity .18s ease}
+.lg-modal__list-item[aria-selected="true"] .lg-modal__list-item-mark{opacity:1}
+.lg-modal__field--list{gap:8px}
+/* 位置面板头像：小圆形预览 + 与后台其它上传卡一致的按钮外观。 */
+.location-person-card .location-avatar-preview{display:block;width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid rgba(204,120,95,.28);background:#f6ece7;box-shadow:0 4px 12px rgba(120,70,50,.10);margin:0 0 10px}
+.location-person-card .media-picker-shell{margin-top:6px}
+.location-person-card .media-picker{font-size:11.5px}
+
+/* 相册缩略图：限制离屏卡片渲染开销，避免长列表快速滚动时整页空白 */
+.album-manager__tile{content-visibility:auto;contain-intrinsic-size:auto 168px}

@@ -1,0 +1,10 @@
+{
+  "name": "likegirl-site-worker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Cloudflare Worker serving the static site plus admin and engagement APIs",
+  "devDependencies": {
+    "wrangler": "^4.34.0"
+  }
+}

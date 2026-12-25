@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>内容管理工作台</title>
+  <link rel="stylesheet" href="/admin/style.css">
+  <link rel="stylesheet" href="/admin/role-ui.css">
+  <link rel="stylesheet" href="/admin/rich-editor.css">
+  <link rel="stylesheet" href="/admin/dropdown.css">
+  <script src="/admin/lg-modal.js" defer></script>
+  <script src="/admin/admin-search-date.js" defer></script>
+  <script src="/admin/date-picker.js" defer></script>
+  <script src="/admin/emoji.js" defer></script>
+  <script src="/admin/amap-place.js" defer></script>
+  <script src="/admin/dropdown.js" defer></script>
+  <script src="/admin/momentum-scroll.js" defer></script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" defer></script>
+  <script src="/admin/app.js" defer></script>
+  <script src="/admin/rich-editor.js" defer></script>
+  <script src="/admin/media-transport.js" defer></script>
+  <script src="/admin/media-upload.js" defer></script>
+  <script src="/admin/album-manager.js" defer></script>
+  <script src="/admin/manage-list.js" defer></script>
+  <script src="/admin/batch-upload.js" defer></script>
+  <script src="/admin/context-menu-lite.js" data-back-to-top="true" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-nav"><button id="adminBackButton" class="topbar-nav__btn" type="button" aria-label="返回上一页" title="返回"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.6 5.4C11.3 8.2 8.1 10 5.5 12.1c2.7 2 5.9 3.9 10.2 6.5"/></svg></button><a id="adminHomeButton" class="topbar-nav__btn topbar-nav__btn--home" href="/index.php" aria-label="回到网站首页" title="回到网站首页"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.2a2 2 0 0 1 .71-1.53l7-6a2 2 0 0 1 2.58 0l7 6A2 2 0 0 1 21 10.2V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9.4 21v-6.4a1 1 0 0 1 1-1h3.2a1 1 0 0 1 1 1V21"/></svg></a></div>
+      <a class="brand" href="/admin/" aria-label="管理首页"><span class="brand-mark">L</span><span>LikeGirl <span class="brand-muted">/ 管理工作台</span></span></a>
+      <div class="top-actions"><button id="mobileNavToggle" class="button button-quiet mobile-nav-toggle" type="button" aria-expanded="false" aria-controls="sectionNav" aria-label="展开栏目"><span class="toggle-icon" aria-hidden="true">☰</span><span>栏目</span></button><span id="roleBadge" class="role-badge" hidden></span><button id="settingsButton" class="button button-quiet settings-button" type="button" aria-haspopup="dialog" aria-controls="settingsDialog" aria-label="打开设置"><span aria-hidden="true">⚙</span><span class="settings-label">设置</span></button><button id="logoutButton" class="button button-quiet" type="button" hidden>退出登录</button></div>
+    </header>
+
+    <main id="loginView" class="login-layout" hidden>
+      <section class="login-card">
+        <div class="eyebrow">内容管理</div>
+        <h1>欢迎回来</h1>
+        <p class="muted">登录以编辑网站共享内容。</p>
+        <form id="loginForm">
+          <label class="field-label" for="roleSelect">管理账号</label>
+          <div class="role-choices" role="group" aria-label="选择管理账号"><button class="role-choice selected" type="button" data-role="boy"><span class="role-avatar boy-avatar">B</span><span><strong>Boy</strong><small>管理我的内容</small></span><span class="role-check" aria-hidden="true">✓</span></button><button class="role-choice" type="button" data-role="girl"><span class="role-avatar girl-avatar">Y</span><span><strong>Girl</strong><small>管理我的内容</small></span><span class="role-check" aria-hidden="true">✓</span></button></div><select id="roleSelect" name="role" class="role-select-hidden" aria-label="管理账号"><option value="boy">Boy</option><option value="girl">Girl</option></select>
+          <label class="field-label" for="passwordInput">密码</label>
+          <input id="passwordInput" name="password" type="password" autocomplete="current-password" required>
+          <div class="turnstile-field">
+            <div class="field-label" id="turnstileLabel">人机验证</div>
+            <div id="turnstileWidget" class="turnstile-widget" role="group" aria-labelledby="turnstileLabel" aria-describedby="captchaHint captchaStatus"></div>
+            <span id="captchaHint" class="captcha-hint">由 Cloudflare 提供安全验证，请完成上方挑战。</span><span id="captchaStatus" class="captcha-hint" role="status" aria-live="polite"></span>
+          </div>
+          <button id="loginSubmit" class="button button-primary full-width" type="submit" disabled><span id="loginSubmitLabel">登录</span> <span aria-hidden="true">→</span></button>
+        </form>
+        <p id="loginMessage" class="message" role="status" aria-live="polite"></p>
+        <div class="login-foot"><span class="status-dot"></span> 私有工作区 · 所有更改均保留版本记录</div>
+      </section>
+      <aside class="login-aside"><div class="aside-orbit orbit-one"></div><div class="aside-orbit orbit-two"></div><div class="aside-copy"><span class="aside-kicker">用心记录</span><h2>在这里管理<br>你们的共同回忆</h2><p>集中编辑网站内容，保留每一个值得记住的细节。</p></div><span class="aside-spark">✳</span></aside>
+    </main>
+
+    <main id="editorView" class="workspace" hidden>
+      <div class="workspace-backdrop" aria-hidden="true"><span></span><span></span></div>
+      <aside class="sidebar">
+        <div class="sidebar-heading"><span class="eyebrow">内容栏目</span><span id="sectionCount" class="count-pill"></span></div>
+        <div id="sectionNav" class="section-nav" role="navigation" aria-label="内容栏目"></div>
+        <div class="sidebar-bottom"><span class="sync-indicator"></span><span>共享 JSON 文档</span></div>
+      </aside>
+      <section class="editor-column">
+        <div class="page-heading"><div><div class="breadcrumb">内容 <span>/</span> <span id="breadcrumbSection">概览</span></div><h1 id="sectionTitle">网站内容</h1><p id="sectionDescription" class="muted">请选择栏目以开始编辑。</p></div><div class="heading-actions"><span id="dirtyBadge" class="dirty-badge" hidden>有未保存的更改</span><button id="resetButton" class="button button-outline" type="button" disabled>放弃更改</button><button id="saveButton" class="button button-primary" type="button" disabled><span class="save-icon" aria-hidden="true">↥</span> 保存更改</button></div></div>
+        <div class="deploy-note"><span class="note-icon" aria-hidden="true">↗</span><span><strong>保存会先写入 Cloudflare 实时内容存储。</strong> GitHub 同步作为备份尽力进行；同步状态会在保存后显示。</span></div>
+      <p class="save-hint muted">可以同时修改多个项目一并提交：一次保存只产生一个 GitHub 提交，修改的板块会合并进同一个 commit。</p>
+        <div id="editorMessage" class="message editor-message" role="status" aria-live="polite"></div>
+        <div class="document-meta"><span id="documentStatus" class="document-status"><span class="status-dot"></span> 正在加载共享文档…</span><span id="shaLabel" class="sha-label"></span></div>
+        <div id="emptyState" class="empty-state" hidden><span class="empty-icon">✳</span><h2>选择栏目</h2><p>从栏目列表中选择一项，即可查看和编辑内容。</p></div>
+        <div id="editor" class="editor" aria-live="polite"></div>
+
+      </section>
+    </main>
+    <footer class="footer"><span>用心管理，留住美好。</span><span>内容管理工作台 <span class="footer-dot">·</span> v1</span></footer>
+  </div>
+  <div id="loadingOverlay" class="loading-overlay" hidden role="status" aria-live="polite" aria-label="正在加载"><div class="loading-mark"><span class="loading-logo">L</span><span class="loading-ripple ripple-one"></span><span class="loading-ripple ripple-two"></span></div><p class="loading-text">正在加载内容工作台…</p></div>
+  <dialog id="settingsDialog" class="settings-dialog" aria-labelledby="settingsTitle"><div class="dialog-head"><div><div class="eyebrow">工作台</div><h2 id="settingsTitle">设置</h2></div><button id="settingsClose" class="button button-quiet" type="button" aria-label="关闭设置">✕</button></div><div class="settings-body"><details class="token-panel" id="commentReviewPanel" open><summary>评论审核</summary><p>开启「需要审核」后，新评论先进入待审核队列，批准后才公开展示。</p><div id="commentReviewList" class="moderation-queue">加载中…</div><p id="commentReviewMessage" class="captcha-hint" role="status" aria-live="polite"></p></details>
+<details class="token-panel" id="notifyPanel" open><summary>邮件通知（Resend）</summary><p>新评论、留言及回复等通知邮件在这里设置，保存后写入后台配置，无需修改代码或重新部署。</p><div class="token-row"><label class="toggle-label"><input id="notifyEnabled" type="checkbox"> 启用通知</label></div><div class="token-row"><label>网站通知邮箱（发件地址，支持“名称 &lt;邮箱&gt;”格式） <input id="notifyFrom" type="text" placeholder="LOVE NEST &lt;notify@example.com&gt;" maxlength="200" autocomplete="off" spellcheck="false"></label></div><div class="token-row"><label>接收通知的邮箱（网站通知收件人，可填多个，用英文逗号分隔，最多 50 个） <input id="notifyTo" type="text" placeholder="多个邮箱用英文逗号分隔"></label></div><div class="token-row"><button id="notifySave" class="button button-outline" type="button">保存设置</button><button id="notifyTest" class="button button-outline" type="button">发送测试邮件</button></div><p id="notifyMessage" class="captcha-hint" role="status" aria-live="polite"></p></details>
+<details class="token-panel" id="moderationPanel" open><summary>留言审核设置</summary><p>开启后，新留言会先进入待审核队列，批准后才会公开显示；拒绝的留言会被删除。</p><div class="token-row"><label class="toggle-label"><input id="moderationEnabled" type="checkbox"> 开启留言审核</label><button id="moderationSave" class="button button-outline" type="button">保存设置</button><button id="moderationRefresh" class="button button-outline" type="button">刷新待审核</button></div><p id="moderationMessage" class="captcha-hint" role="status" aria-live="polite"></p><div id="moderationQueue" class="moderation-queue"></div></details><details class="token-panel"><summary>GitHub 令牌设置</summary><p>当前后台提交令牌已安全保存在 Worker 中。更换后新令牌立即用于内容读写；旧令牌不会显示在页面中。</p><div class="token-row"><input id="githubTokenInput" type="password" autocomplete="off" placeholder="粘贴新的 GitHub Personal Access Token"><button id="githubTokenSave" class="button button-outline" type="button">更新令牌</button></div><p id="githubTokenMessage" class="captcha-hint" role="status" aria-live="polite"></p></details></div></dialog>
+  <dialog id="conflictDialog" class="conflict-dialog" aria-labelledby="conflictTitle"><div class="dialog-icon">↻</div><div class="eyebrow">文档已更新</div><h2 id="conflictTitle">你的草稿已保留</h2><p id="conflictCopy">你编辑期间，有人保存了新版本。你的本地更改仍然保留。</p><div class="dialog-actions"><button id="closeConflict" class="button button-outline" type="button">保留草稿</button><button id="loadLatest" class="button button-primary" type="button">加载最新版本</button></div></dialog>
+</body>
+</html>

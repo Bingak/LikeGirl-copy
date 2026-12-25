@@ -1,0 +1,108 @@
+/* 统一自绘下拉组件皮肤：与主站暖粉色系、圆角、毛玻璃风格保持一致 */
+.lg-dropdown{position:relative;display:inline-flex;vertical-align:middle}
+/* 表单里的下拉要铺满整行：移动端 78px 的胶囊按钮既难点也不像输入框。 */
+.lg-dropdown.field-dropdown{display:flex;width:100%}
+.lg-dropdown.field-dropdown>.lg-dropdown__trigger{width:100%;text-align:left}
+.lg-dropdown__trigger{
+  display:inline-flex;align-items:center;justify-content:space-between;gap:8px;
+  min-height:36px;padding:7px 13px;box-sizing:border-box;
+  background:linear-gradient(180deg,#fffdfc 0%,#fdf3ef 100%);
+  border:1px solid #f3d8cd;border-radius:11px;color:#8c5040;
+  font:inherit;font-size:13px;font-weight:600;line-height:1.25;cursor:pointer;
+  box-shadow:0 2px 8px rgba(199,111,79,.08),inset 0 1px 0 rgba(255,255,255,.85);
+  transition:border-color .25s cubic-bezier(.34,1.56,.64,1),box-shadow .25s ease,background .25s ease,transform .18s cubic-bezier(.34,1.56,.64,1);
+  -webkit-tap-highlight-color:transparent;
+}
+.lg-dropdown__trigger:hover{
+  background:linear-gradient(180deg,#fff8f5 0%,#fcece4 100%);
+  border-color:#eab6a1;
+  box-shadow:0 5px 16px rgba(199,111,79,.16),inset 0 1px 0 rgba(255,255,255,.9);
+  transform:translateY(-1px);
+}
+.lg-dropdown__trigger:focus-visible{outline:none;border-color:var(--accent,#cc785f);box-shadow:0 0 0 3px rgba(204,120,95,.16),0 5px 16px rgba(199,111,79,.14)}
+.lg-dropdown__trigger:active{transform:translateY(0) scale(.985)}
+.lg-dropdown__trigger[aria-expanded="true"]{
+  background:linear-gradient(180deg,#fdeee7 0%,#fce4da 100%);
+  border-color:var(--accent,#cc785f);
+  box-shadow:0 0 0 3px rgba(204,120,95,.12),0 8px 20px rgba(199,111,79,.18);
+}
+.lg-dropdown__value{flex:1;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lg-dropdown__caret{
+  flex:0 0 auto;width:16px;height:16px;border-radius:5px;color:var(--accent,#cc785f);
+  display:grid;place-items:center;font-size:13px;line-height:1;
+  transition:transform .3s cubic-bezier(.34,1.56,.64,1),background .25s ease,color .25s ease;
+}
+.lg-dropdown__trigger:hover .lg-dropdown__caret{background:rgba(204,120,95,.1)}
+.lg-dropdown__trigger[aria-expanded="true"] .lg-dropdown__caret{transform:rotate(180deg);background:rgba(204,120,95,.16)}
+
+.lg-dropdown__panel{
+  position:fixed;z-index:9999;width:max-content;max-width:min(460px,92vw);
+  box-sizing:border-box;padding:8px;
+  background:linear-gradient(180deg,rgba(255,253,252,.97) 0%,rgba(253,244,240,.96) 100%);
+  backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);
+  border:1px solid rgba(235,186,166,.65);border-radius:14px;
+  box-shadow:0 14px 44px rgba(112,57,39,.18),0 2px 8px rgba(112,57,39,.08),inset 0 1px 0 rgba(255,255,255,.9);
+  transform-origin:top center;
+  animation:lg-menu-pop-in .22s cubic-bezier(.16,1.12,.3,1) both;
+}
+.lg-dropdown__panel[hidden]{display:none}
+.lg-dropdown__panel.is-closing{animation:lg-menu-pop-out .13s ease-in forwards;pointer-events:none}
+.lg-dropdown__panel--up{transform-origin:bottom center}
+@keyframes lg-menu-pop-in{
+  0%{opacity:0;transform:translateY(-8px) scale(.94);filter:blur(3px)}
+  60%{opacity:1;filter:blur(0)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes lg-menu-pop-out{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(-6px) scale(.96)}}
+
+.lg-dropdown__search{
+  width:100%;margin:2px 2px 8px;padding:9px 11px;box-sizing:border-box;
+  border:1px solid #f0d6ca;border-radius:9px;background:rgba(255,255,255,.88);
+  font:inherit;font-size:13px;color:#4a3029;outline:none;
+  transition:border-color .25s ease,box-shadow .25s ease,background .25s ease;
+}
+.lg-dropdown__search:focus{border-color:var(--accent,#cc785f);background:#fff;box-shadow:0 0 0 3px rgba(204,120,95,.13)}
+.lg-dropdown__search::placeholder{color:#c39b8b}
+.lg-dropdown__options{display:flex;flex-direction:column;gap:3px;max-height:300px;overflow:auto;overscroll-behavior:contain}
+.lg-dropdown__options::-webkit-scrollbar{width:6px}
+.lg-dropdown__options::-webkit-scrollbar-thumb{background:rgba(204,120,95,.3);border-radius:3px}
+.lg-dropdown__option{
+  position:relative;display:flex;align-items:center;gap:8px;
+  min-height:34px;padding:7px 11px;border-radius:9px;cursor:pointer;
+  color:#5c3b32;font-size:13px;line-height:1.35;
+  transition:background .2s ease,color .2s ease,transform .2s cubic-bezier(.34,1.56,.64,1),box-shadow .2s ease;
+  animation:lg-option-in .26s cubic-bezier(.16,1.12,.3,1) both;
+  animation-delay:calc(var(--option-index, 0) * 16ms);
+}
+.lg-dropdown__option:hover,.lg-dropdown__option.is-active{
+  background:linear-gradient(90deg,#fdf1ed,#fce9e1);
+  color:#8c3f2a;transform:translateX(3px);
+  box-shadow:inset 3px 0 0 rgba(204,120,95,.55);
+}
+.lg-dropdown__option[aria-selected="true"]{
+  background:linear-gradient(90deg,#fbe4db,#f9d8cb);
+  color:#8c3f2a;font-weight:600;
+}
+.lg-dropdown__option[aria-selected="true"] .lg-dropdown__check{color:var(--accent,#cc785f);animation:lg-check-in .28s cubic-bezier(.34,1.56,.64,1) both}
+.lg-dropdown__option-main{flex:1;min-width:0}
+.lg-dropdown__check{
+  width:15px;text-align:center;color:var(--accent,#cc785f);font-weight:700;font-size:13px;flex:0 0 auto;
+}
+.lg-dropdown__empty{padding:12px;text-align:center;color:#a07e71;font-size:12px}
+.lg-dropdown__footer{
+  display:flex;justify-content:flex-end;gap:6px;margin-top:8px;padding-top:8px;
+  border-top:1px solid rgba(235,186,166,.45);
+}
+.lg-dropdown__footer button{
+  padding:6px 12px;border-radius:8px;border:1px solid #f0d2c5;
+  background:linear-gradient(180deg,#fff,#fdf1ec);color:#8c5040;font:inherit;font-size:12px;cursor:pointer;
+  transition:background .2s ease,transform .18s ease,border-color .2s ease;
+}
+.lg-dropdown__footer button:hover{background:#fbe7df;border-color:#e8b9a6;transform:translateY(-1px)}
+@keyframes lg-option-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes lg-check-in{from{opacity:0;transform:scale(.4) rotate(-25deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+
+@media (prefers-reduced-motion:reduce){
+  .lg-dropdown__panel,.lg-dropdown__panel.is-closing,.lg-dropdown__option,.lg-dropdown__option .lg-dropdown__check{animation:none!important}
+  .lg-dropdown__trigger,.lg-dropdown__caret,.lg-dropdown__option,.lg-dropdown__footer button{transition:none!important}
+}
