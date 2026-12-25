@@ -105,8 +105,26 @@ function oauthToken() {
   if (r.status !== 0) return '';
   return stripAnsi(r.stdout).split(/\r?\n/).map(s => s.trim()).find(s => /^[A-Za-z0-9_.-]{40,}$/.test(s) && s.includes('.')) || '';
 }
+function networkErrorSummary(error) {
+  const cause = error && error.cause;
+  const code = cause && (cause.code || cause.name);
+  const detail = String((cause && cause.message) || (error && error.message) || 'unknown network error')
+    .replace(/https?:\/\/[^\s]+/g, '<URL>');
+  return code ? `${detail} (${code})` : detail;
+}
+async function fetchGithubLogin(fetchImpl, url, options, sleep) {
+  let lastError;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try { return await fetchImpl(url, options); }
+    catch (error) {
+      lastError = error;
+      if (attempt < 2) await sleep(1000 * (attempt + 1));
+    }
+  }
+  throw new Error(`无法连接 GitHub 登录服务：${networkErrorSummary(lastError)}。请检查网络或代理是否能访问 github.com，然后重新运行。`);
+}
 export async function waitDeviceToken({ clientId = GH_CLIENT_ID, scopes = GITHUB_SCOPES, fetchImpl = fetch, sleep = ms => new Promise(r => setTimeout(r, ms)), log = console.log } = {}) {
-  const start = await fetchImpl('https://github.com/login/device/code', { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify({ client_id: clientId, scope: scopes }) });
+  const start = await fetchGithubLogin(fetchImpl, 'https://github.com/login/device/code', { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify({ client_id: clientId, scope: scopes }) }, sleep);
   const data = await start.json().catch(() => ({}));
   if (!start.ok || !data.device_code) throw new Error(`GitHub 设备登录启动失败：${data.error_description || data.error || start.status}`);
   log(`\n打开 ${data.verification_uri} ，输入一次性验证码： ${data.user_code}\n（验证码仅用于 GitHub 登录授权，不是账号密码。）`);
@@ -114,7 +132,7 @@ export async function waitDeviceToken({ clientId = GH_CLIENT_ID, scopes = GITHUB
   const deadline = Date.now() + (Number(data.expires_in) || 900) * 1000;
   while (Date.now() < deadline) {
     await sleep(interval * 1000);
-    const poll = await fetchImpl('https://github.com/login/oauth/access_token', { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify({ client_id: clientId, device_code: data.device_code, grant_type: 'urn:ietf:params:oauth:grant-type:device_code' }) });
+    const poll = await fetchGithubLogin(fetchImpl, 'https://github.com/login/oauth/access_token', { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify({ client_id: clientId, device_code: data.device_code, grant_type: 'urn:ietf:params:oauth:grant-type:device_code' }) }, sleep);
     const res = await poll.json().catch(() => ({}));
     if (res.access_token) return res.access_token;
     if (res.error === 'authorization_pending') continue;
