@@ -337,7 +337,7 @@ function openBrowser(url) {
 export { walkDeploy as runDeploy };
 
 async function main() {
-  if (process.argv.includes('--help') || process.argv.includes('-h')) { console.log('用法: node scripts/one-click/01-deploy-likegirl.mjs [--dry-run]\n双击 01-deploy-likegirl.bat 即可开始交互式部署。'); return; }
+  if (process.argv.includes('--help') || process.argv.includes('-h')) { console.log('用法: node scripts/one-click/lib/cloudflare-deploy.mjs [--dry-run]\n双击 01-deploy-likegirl.bat 即可开始交互式部署。'); return; }
   if (process.argv.includes('--dry-run')) {
     const cfg = generateWranglerConfig({ workerName: 'likegirl-demo-example-com', host: 'love.example.com', zone: 'example.com', d1Name: 'likegirl-content-love-example-com', d1Id: '00000000-0000-0000-0000-000000000000', r2Bucket: 'likegirl-media-love-example-com', turnstileSiteKey: '', githubRepo: 'buyer/LikeGirl-copy' });
     if (!fs.existsSync(WRANGLER)) throw new Error('dry-run 需要 node_modules/wrangler（先运行 npm ci）。');
