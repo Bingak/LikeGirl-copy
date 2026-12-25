@@ -165,7 +165,7 @@ async function walkDeploy(deps) {
     const defHost = 'love.' + zone;
     const host = normalizeSubdomain(process.env.LIKE_GIRL_HOST || await ask(`2) 站点完整子域名 [回车默认 ${defHost}]：`) || defHost);
     if (host !== zone && !host.endsWith('.' + zone)) throw new Error(`站点域名 ${host} 必须属于根域名 ${zone}。`);
-    let originIp = process.env.LIKE_GIRL_ORIGIN_IP || await ask('3) 源站 IPv4（仅用于开启橙色云朵的占位 A 记录，Worker 会直接响应；留空默认 192.0.2.1）：') || '192.0.2.1';
+    let originIp = process.env.LIKE_GIRL_ORIGIN_IP || await ask('3) 源站 IPv4（仅用于开启橙色云朵的占位 A 记录，Worker 会直接响应；留空默认 192.0.2.0）：') || '192.0.2.0';
     if (!validIPv4(originIp)) throw new Error('源站 IP 格式不正确。');
     const repoName = process.env.LIKE_GIRL_REPO_NAME || await ask('4) GitHub 仓库名 [回车默认 LikeGirl-copy]：') || 'LikeGirl-copy';
     if (!/^[A-Za-z0-9._-]{1,100}$/.test(repoName)) throw new Error('GitHub 仓库名格式不正确。');
@@ -322,7 +322,7 @@ async function walkDeploy(deps) {
       git(['push', '-u', 'origin', 'main'], { inherit: true, env: { GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: `http.https://github.com/.extraheader`, GIT_CONFIG_VALUE_0: `AUTHORIZATION: basic ${basic}` } });
       log(`已把 main 分支推送到 https://github.com/${githubRepo}；之后每次 push，Actions 会自动部署到 Worker。`);
     }
-    log(`\n✅ 部署完成\n   站点：https://${host}/\n   管理后台：https://${host}/admin/\n   仓库：${repo.html_url || 'https://github.com/' + githubRepo}\n   管理员初始密码（请立即保存在密码管理器）：\n     男方账号 Boy：${adminBoy}\n     女方账号 Girl：${adminGirl}\n   Cloudflare Worker：${workerName}；D1：${d1Name}${r2Bucket ? '；R2：' + r2Bucket : ''}`);
+    log(`\n✅ 部署完成\n   站点：https://${host}/\n   管理后台：https://${host}/admin/\n   仓库：${repo.html_url || 'https://github.com/' + githubRepo}\n   管理员初始密码（请立即保存在密码管理器）：\n     男方账号 Boy：${adminBoy}\n     女方账号 Gril：${adminGirl}\n   Cloudflare Worker：${workerName}；D1：${d1Name}${r2Bucket ? '；R2：' + r2Bucket : ''}`);
     log('   提示：若 Actions 首次运行未触发，请打开仓库 Actions 页面查看；Cloudflare Token 仅保存在 GitHub Secrets 与本次内存中。');
     return state;
   } finally { if (rl && !deps.keepRlOpen) { try { rl.close(); } catch (_) {} } }

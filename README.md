@@ -18,7 +18,7 @@
 | `scripts/one-click/04-one-click-all.bat` | **一键整套流程（推荐）**：启动 `01` 的 Node 脚本并等待其成功退出，再自动用状态文件里的域名运行 APK 构建；整条流程只在最后 `pause` 一次。 |
 | `scripts/one-click/05-deploy-imgbed.bat` | **可选独立图床**：在你自己的 GitHub 与 Cloudflare 账户下部署 CloudFlare-ImgBed（fork 上游、自动配置与构建、KV 或 D1 后端），详见 [`图床一键部署说明`](scripts/one-click/IMGBED.md)。 |
 
-也可以直接运行 Node 脚本：`node scripts/one-click/one-click.mjs [--apk <底包> --out <输出目录> --tools <工具目录>]`。整套流程要求 Node.js 22+、Git、Python 3（命令为 `python` 或 `python3`）、可访问 GitHub / Cloudflare / npm 的网络；首次运行 `01` 会自动 `npm ci`。构建 APK 另需 JDK 17+，脚本会优先使用 `Desktop\LoveNest\tools` 下随底包提供的工具，否则使用仓库 `tools` 并尝试自动下载 `apktool.jar`、`uber-apk-signer.jar`。
+也可以直接运行 Node 脚本：`node scripts/one-click/one-click.mjs [--apk <底包> --out <输出目录> --tools <工具目录>]`。整套流程要求 Node.js 22+、Git、Python 3（Windows 优先使用 `py -3`，其他系统使用 `python3` 或 `python`）、可访问 GitHub / Cloudflare / npm 的网络；首次运行 `01` 会自动 `npm ci`。构建 APK 另需 JDK 17+，脚本会优先使用 `Desktop\LoveNest\tools` 下随底包提供的工具，否则使用仓库 `tools` 并尝试自动下载 `apktool.jar`、`uber-apk-signer.jar`。
 
 ### 登录、授权与密钥（重要）
 

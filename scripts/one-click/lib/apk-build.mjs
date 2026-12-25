@@ -34,8 +34,11 @@ const HOME = os.homedir();
 const DESKTOP_TOOLS_DIR = path.join(HOME, 'Desktop', 'LoveNest', 'tools');
 const DEFAULT_TOOLS_DIR = (existingFile(path.join(DESKTOP_TOOLS_DIR, 'apktool.jar')) || existingDir(path.join(DESKTOP_TOOLS_DIR, 'jdk')))
   ? DESKTOP_TOOLS_DIR : APP_TOOLS_DIR;
+const DEFAULT_APK_PATH = path.join(HOME, 'Desktop', 'LoveNest', 'base.apk');
+const EXISTING_SPACED_APK_PATH = path.join(HOME, 'Desktop', 'Love Nest', 'base.apk');
 const DEFAULTS = {
-  apk: path.join(HOME, 'Desktop', 'LoveNest', 'base.apk'),
+  apk: existingFile(DEFAULT_APK_PATH) ? DEFAULT_APK_PATH
+    : existingFile(EXISTING_SPACED_APK_PATH) ? EXISTING_SPACED_APK_PATH : DEFAULT_APK_PATH,
   out: path.join(HOME, 'Desktop', 'LoveNest', '输出apk'),
   tools: DEFAULT_TOOLS_DIR,
 };

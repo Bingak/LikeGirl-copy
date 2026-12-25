@@ -155,7 +155,7 @@
       setDirty(true);
     }).catch(function () { /* 天气只是锦上添花，拿不到就不写，不阻塞新建 */ });
   }
-  var accountNames = { boy: 'Boy', girl: 'Girl' };
+  var accountNames = { boy: 'Boy', girl: 'Gril' };
   // 内容作者的展示名：相册/文章默认写 Boy、Girl（accountNames 是账号显示名，仅用于登录身份）。
   var authorNames = { boy: 'Boy', girl: 'Girl' };
   var knownSections = sections.map(function (entry) { return entry[0]; });

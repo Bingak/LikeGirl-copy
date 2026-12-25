@@ -5,9 +5,9 @@
   "type": "module",
   "description": "Self-contained personal site template deployed as a Cloudflare Worker",
   "scripts": {
-    "build": "python3 scripts/build_site.py",
+    "build": "node scripts/build-site.mjs",
     "preview": "wrangler dev",
-    "deploy": "python3 scripts/build_site.py && wrangler deploy"
+    "deploy": "node scripts/build-site.mjs && wrangler deploy"
   },
   "devDependencies": {
     "wrangler": "^4.170.0"
