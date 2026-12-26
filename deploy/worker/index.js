@@ -621,9 +621,12 @@ export default {
       // 上下篇按「新的在前」排序，和列表页顺序保持一致。
       const ordered = articles.slice().sort((a, b) => String(b.date ?? '').localeCompare(String(a.date ?? '')) || (Number(b.id) || 0) - (Number(a.id) || 0));
       const at = ordered.indexOf(article);
+      const site = data['site-content']?.site || {};
       const html = renderArticlePage(article, {
         prev: at > 0 ? ordered[at - 1] : null,
         next: at >= 0 && at < ordered.length - 1 ? ordered[at + 1] : null,
+        // 文章里存的是 Boy/Girl 角色名时，按后台设置的昵称显示。
+        names: { boy: site.boy, girl: site.girl },
       });
       return new Response(request.method === 'HEAD' ? null : html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
     }

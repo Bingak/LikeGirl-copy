@@ -24,7 +24,7 @@
     about: {title:'', content:''},
     timeline: {title:'', date:'', content:'', city:'', coords:[null, null], type:'text', mediaUrl:'', thumbUrl:'', duration:'', weather:'', weatherIcon:''},
     loveDays: {id:1, title:'', date:'', desc:'', note:'', annual:false, done:true, city:'', coords:[null, null]},
-    articles: {id:1, title:'', author:'', date:'', summary:'', cover:'', city:'', location:'', mood:'', weather:'', music:{name:'',author:'',url:'',cover:''}, bodyHtml:''}
+    articles: {id:1, title:'', author:'', date:'', summary:'', cover:'', city:'', location:'', coords:[null, null], mood:'', weather:'', bodyHtml:''}
   };
   var rootDefaults = {
     site:{}, location:{}, status:[], moments:[], albums:[], photos:[], messages:[], events:[],
@@ -155,13 +155,45 @@
       setDirty(true);
     }).catch(function () { /* 天气只是锦上添花，拿不到就不写，不阻塞新建 */ });
   }
-  // 新建文章条目：日期默认今天，音乐分组始终存在（留空即不显示播放条）。
-  function onCreateArticleItem(next) {
-    var today = formatChinaTime(new Date()).slice(0, 10);
-    if (!next.date) next.date = today;
-    if (!next.music || typeof next.music !== 'object' || Array.isArray(next.music)) {
-      next.music = { name: '', author: '', url: '', cover: '' };
-    }
+  // 新建文章条目：日期默认今天；作者按后台设置的男女昵称自动写入；
+  // 天气与城市复用主页「访客天气」模块自动获取，编辑者不用填写。
+  function onCreateArticleItem(next, key, items) {
+    if (!next.date) next.date = formatChinaTime(new Date()).slice(0, 10);
+    fetchEditorWeather().then(function (result) {
+      var weather = result && result.payload && result.payload.data;
+      var point = result && result.point;
+      if (!weather || weather.temp === null || weather.temp === undefined || weather.temp === '') return;
+      var temp = Number(weather.temp);
+      next.weather = String(weather.desc || '天气') + ' ' + (Number.isFinite(temp) ? Math.round(temp) : weather.temp) + '°';
+      if (!next.city && weather.city) next.city = String(weather.city);
+      if (point && (!Array.isArray(next.coords) || next.coords.every(function (v) { return v === null || v === undefined || v === ''; }))) next.coords = [point.lng, point.lat];
+      var index = Array.isArray(items) ? items.indexOf(next) : -1;
+      if (index < 0) return;
+      syncHiddenFieldValue(['articles', index, 'weather'], next.weather);
+      if (next.city) syncHiddenFieldValue(['articles', index, 'city'], next.city);
+      setDirty(true);
+    }).catch(function () { /* 天气拿不到就不写，不阻塞新建 */ });
+  }
+  // 文章的「作者」不对外开放填写：按当前登录身份取站点设置里的男女昵称。
+  function siteAuthorName(role) {
+    var site = state.content && isRecord(state.content.site) ? state.content.site : {};
+    var isGirl = /girl|yoren|female/i.test(String(role || ''));
+    var name = String((isGirl ? site.girl : site.boy) || '').trim();
+    return name || authorNames[role] || '';
+  }
+  // 老数据里的作者写过 Boy/Girl/角色名，打开文章栏目时统一归一到站点昵称，保存后落库。
+  function normalizeArticleAuthors(items) {
+    (Array.isArray(items) ? items : []).forEach(function (item) {
+      if (!isRecord(item)) return;
+      // 城市/地点改走高德搜索后，坐标字段必须存在，编辑面板才会出现搜索模块。
+      if (!Array.isArray(item.coords)) item.coords = [null, null];
+      var raw = String(item.author || '').trim().toLowerCase();
+      if (!raw) { item.author = siteAuthorName('boy'); return; }
+      if (raw === 'boy' || raw === 'male' || raw === '1') item.author = siteAuthorName('boy');
+      else if (raw === 'girl' || raw === 'female' || raw === '2') item.author = siteAuthorName('girl');
+      else if (raw === String(accountNames.boy || '').toLowerCase()) item.author = siteAuthorName('boy');
+      else if (raw === String(accountNames.girl || '').toLowerCase()) item.author = siteAuthorName('girl');
+    });
   }
   var accountNames = { boy: 'Boy', girl: 'Gril' };
   // 内容作者的展示名：相册/文章默认写 Boy、Girl（accountNames 是账号显示名，仅用于登录身份）。
@@ -597,19 +629,14 @@
     } else if (path[0] === 'articles' && key === 'author') {
       input.readOnly = true;
       row.classList.add('field-readonly');
-      var articleHint = document.createElement('span'); articleHint.className = 'field-hint ownership-hint'; articleHint.textContent = '作者由当前登录账号确定'; row.appendChild(articleHint);
+      var articleHint = document.createElement('span'); articleHint.className = 'field-hint ownership-hint'; articleHint.textContent = '作者自动取站点设置里的男女昵称'; row.appendChild(articleHint);
     }
-    if (path[0] === 'articles' && (path.length === 2 || (path.length === 3 && path[1] === 'music'))) {
-      // 文章详情页会读取这些字段：封面、摘要、地点、心情、天气与音乐。
+    if (path[0] === 'articles' && path.length === 2) {
+      // 文章详情页会读取这些字段：封面、摘要、心情；城市/地点由高德搜索写入。
       var articleHints = {
         summary: '列表卡片与搜索摘要；留空时自动截取正文开头。',
         cover: '详情页顶部封面图，留空则不显示；可填图床地址或站内 /uploads/ 路径。',
-        city: '详情页显示的地点（如：杭州）；留空时改用「位置」。',
-        location: '地点全称，仅在「城市」为空时使用。',
-        mood: '这一天的心情（如：开心、想念），留空不显示。',
-        weather: '当时的天气（如：晴 22℃），留空不显示。',
-        url: '音乐直链（mp3 / m4a 等）；填写后详情页显示播放条。',
-        name: '歌曲名，显示在播放条左侧。'
+        mood: '这一天的心情（如：开心、想念），留空不显示。'
       };
       var articleHintText = articleHints[key];
       if (articleHintText) {
@@ -618,9 +645,7 @@
       }
     }
     var MEDIA_KEYS = ['url', 'cover', 'photo_url', 'avatar', 'imgurl', 'image', 'mediaUrl', 'thumbUrl'];
-    // 文章音乐只接收音频直链，不走图片/视频上传器，避免把 mp3 传进图床。
-    var mediaUploadable = !(path[0] === 'articles' && path[1] === 'music' && key === 'url');
-    if (MEDIA_KEYS.indexOf(key) >= 0 && mediaUploadable) {
+    if (MEDIA_KEYS.indexOf(key) >= 0) {
       input.placeholder = 'https://… 或 /uploads/…';
       // The shared media-upload.js module owns compression, section routing and
       // progress reporting; this is only the picker it enhances.
@@ -797,6 +822,8 @@
     // 时间轴的发布时间、天气与天气图标全部由后台自动获取（当前时间 + 访客天气模块），
     // 不在后台表单里展示，也不给任何填写提示。
     if (path.length >= 2 && path[0] === 'timeline' && (key === 'date' || key === 'weather' || key === 'weatherIcon')) return true;
+    // 文章的「作者」取自站点设置的男女昵称，「天气」取自访客天气模块，同样不手填。
+    if (path.length >= 2 && path[0] === 'articles' && (key === 'author' || key === 'weather' || key === 'weatherIcon')) return true;
     if (!Object.prototype.hasOwnProperty.call(AUTO_FIELDS, key)) return false;
     if (path.length < 2) return false;
     var root = path[0];
@@ -841,6 +868,8 @@
       var value = object[key];
       // 站点设置里不再暴露两个日期字段：相恋时间与小世界起始日由数据文件配置，
       // 后台面板只保留文案类设置（数据键保留，避免影响首页倒计时与小世界天数）。
+      // 文章音乐模块已下线：老数据里可能还留着 music 键，编辑界面不再展示。
+      if (path[0] === 'articles' && path.length === 2 && key === 'music') return;
       if (path[0] === 'site' && /^(copyright|card[123]|deci[123]|maleAvatar|femaleAvatar|boyAvatar|girlAvatar)$/i.test(key)) return;
       if (isAutoField(key, path)) return;
       if (hasLocationPicker && (key === 'city' || key === 'location' || key === 'photo_location')) return;
@@ -1647,6 +1676,10 @@
         return event;
       });
     }
+    if (sectionKey === 'articles' && Array.isArray(state.content.articles)) {
+      // 作者统一成站点昵称（Boy/Girl 角色名归一），打开栏目时即可在保存后落库。
+      normalizeArticleAuthors(state.content.articles);
+    }
     if (sectionKey === 'status' && Array.isArray(state.content.status)) {
       state.content.status = state.content.status.map(function (item) {
         if (!isRecord(item)) return item;
@@ -1726,6 +1759,8 @@
           authorNames: authorNames,
           // 时间轴新建时自动补发布时间与天气，其余栏目沿用通用默认值。
           onCreateItem: sectionKey === 'timeline' ? onCreateTimelineItem : sectionKey === 'articles' ? onCreateArticleItem : null,
+          // 文章作者不在表单里填写：新建时按登录身份取站点设置的男女昵称。
+          resolveArticleAuthor: siteAuthorName,
           // 留言只能来自前台访客，后台不允许凭空新建条目。
           allowCreate: sectionKey !== 'messages',
           emptyText: sectionKey === 'messages' ? '还没有访客留言。' : ''
