@@ -12,7 +12,7 @@
 
 | 入口 | 作用 |
 | --- | --- |
-| `01-deploy-likegirl.bat` | 仅部署网站：登录 GitHub / Cloudflare，创建资源、直连部署并把 `main` 推到你的仓库。它是调用 `lib/cloudflare-deploy.mjs` 的双击包装；也可在整合目录运行 `node lib\cloudflare-deploy.mjs --dry-run` 做无副作用的本地自检。 |
+| `01-deploy-likegirl.bat` | 仅部署网站：登录 GitHub / Cloudflare，创建资源、直连部署并把 `main` 推到你的仓库；非卖家账号会从公开仓库 `Bingak/LikeGirl-copy` 创建/复用同名 fork（卖家本人账号直接复用同名仓库）。它是调用 `lib/cloudflare-deploy.mjs` 的双击包装；也可在整合目录运行 `node lib\cloudflare-deploy.mjs --dry-run` 做无副作用的本地自检。 |
 | `02-build-apk.bat` | 仅构建 APK（网站需已部署）。域名优先取参数 `--domain`，否则读根目录 `.likegirl-deploy.json` 的 `host`，两者都没有时提示手工输入。 |
 | `03-apk-domain-build.bat` | 现有域名 / 原域名单独构建 APK，不调用部署。说明见同目录 `03-现有域名说明.md`。 |
 | `04-one-click-all.bat` | **一键整套流程（推荐）**：启动 `01` 的 Node 脚本并等待其成功退出，再自动用状态文件里的域名运行 APK 构建；整条流程只在最后 `pause` 一次。 |

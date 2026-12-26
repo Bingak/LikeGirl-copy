@@ -1,6 +1,7 @@
 import { handleMessageAdmin } from "./messages.js";
 import { handleNotifyAdmin } from "./notify.js";
 import { handleCommentAdmin } from "./engagement-admin.js";
+import { handleMediaAdmin } from "./media.js";
 import { liveData } from "./live-content.js";
 import { readContent, writeContent, readContentMeta, writeContentMeta, dropLegacyContent } from "./content-store.js";
 
@@ -406,7 +407,7 @@ async function currentAdminContent(request, env, role) {
 export async function handleGitAdmin(request, env) {
   const path = new URL(request.url).pathname;
   if (!path.startsWith("/api/admin")) return null;
-  if (!["/api/admin/captcha", "/api/admin/login", "/api/admin/logout", "/api/admin/content", "/api/admin/overview", "/api/admin/github-token", "/api/admin/location-search", "/api/admin/place-search", "/api/admin/amap-sdk"].includes(path) && !path.startsWith("/api/admin/messages/") && !path.startsWith("/api/admin/comments/") && !path.startsWith("/api/admin/notify")) return json({ error: "Not found" }, 404);
+  if (!["/api/admin/captcha", "/api/admin/login", "/api/admin/logout", "/api/admin/content", "/api/admin/overview", "/api/admin/github-token", "/api/admin/location-search", "/api/admin/place-search", "/api/admin/amap-sdk", "/api/admin/media-settings"].includes(path) && !path.startsWith("/api/admin/messages/") && !path.startsWith("/api/admin/comments/") && !path.startsWith("/api/admin/notify")) return json({ error: "Not found" }, 404);
   const method = request.method;
   if (!["GET", "POST", "PUT"].includes(method)) return json({ error: "Method not allowed" }, 405, { Allow: "GET, POST, PUT" });
   if ((method !== "GET" || request.headers.has("Origin")) && !originAllowed(request)) return json({ error: "Origin not allowed" }, 403);
@@ -446,6 +447,8 @@ export async function handleGitAdmin(request, env) {
   }
   const auth = await session(request, env);
   if (!auth) return json({ error: "Unauthorized" }, 401);
+  const mediaAdmin = await handleMediaAdmin(request, env);
+  if (mediaAdmin) return mediaAdmin;
   if (path.startsWith('/api/admin/messages/')) {
     const messageAdmin = await handleMessageAdmin(request, env, auth);
     if (messageAdmin) return messageAdmin;

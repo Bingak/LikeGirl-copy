@@ -234,6 +234,7 @@
   var overviewLiveRequestId = 0;
   var commentReviewRequestId = 0;
   var notifySettingsRequestId = 0;
+  var mediaSettingsRequestId = 0;
   var $ = function (id) { return document.getElementById(id); };
   $('settingsButton').hidden = true;
   $('mobileNavToggle').hidden = true;
@@ -2461,7 +2462,83 @@
   $('settingsButton').addEventListener('click', function () {
     loadCommentReviews();
     loadNotifySettings();
+    loadMediaStorageSettings();
   });
+  // 图床设置：mode=builtin 走站点内置存储（R2 / Hugging Face），mode=imgbed 用
+  // 后台保存的图床域名、API 与令牌。令牌只写不读，页面不回显明文。
+  function syncMediaStorageMode() {
+    var modeEl = $('mediaStorageMode');
+    var fields = $('mediaImgbedFields');
+    if (!modeEl || !fields) return;
+    fields.hidden = modeEl.value !== 'imgbed';
+  }
+  function fillMediaStorageSettings(data) {
+    data = data || {};
+    var modeEl = $('mediaStorageMode');
+    var tokenEl = $('mediaImgbedToken');
+    var statusEl = $('mediaStorageStatus');
+    var saveButton = $('mediaStorageSave');
+    var mode = data.mode === 'imgbed' ? 'imgbed' : 'builtin';
+    var builtinOption = modeEl.querySelector('option[value="builtin"]');
+    if (builtinOption) builtinOption.disabled = !data.builtinAvailable;
+    modeEl.value = mode;
+    $('mediaImgbedOrigin').value = data.origin || '';
+    $('mediaImgbedApi').value = data.apiUrl || '';
+    tokenEl.value = '';
+    tokenEl.placeholder = mode === 'imgbed' && data.hasToken ? '已安全保存，留空表示沿用现有令牌' : '粘贴 ImgBed 上传 API Token（imgbed_...）';
+    saveButton.disabled = !data.storageAvailable;
+    syncMediaStorageMode();
+    if (!data.storageAvailable) statusEl.textContent = '后台数据库暂不可用，暂时无法保存图床设置。';
+    else if (mode === 'builtin') statusEl.textContent = data.builtinAvailable ? '当前使用站点内置存储（R2 / Hugging Face）上传通道。' : '站点内置上传通道未配置；可切换为独立 ImgBed 图床并填写域名、API 和令牌。';
+    else if (data.hasToken) statusEl.textContent = '当前使用独立 ImgBed；令牌已加密保存，页面不会读取或显示原文。';
+    else statusEl.textContent = '当前使用独立 ImgBed，但已保存的令牌不可用，请重新填写令牌。';
+  }
+  function loadMediaStorageSettings() {
+    if (!$('mediaStorageMode')) return;
+    var requestId = ++mediaSettingsRequestId;
+    var epoch = viewEpoch;
+    var saveButton = $('mediaStorageSave');
+    saveButton.disabled = true;
+    $('mediaStorageStatus').textContent = '正在读取图床设置…';
+    request('/api/admin/media-settings', { method: 'GET' }).then(function (data) {
+      if (requestId !== mediaSettingsRequestId || epoch !== viewEpoch) return;
+      fillMediaStorageSettings(data);
+    }).catch(function (error) {
+      if (requestId !== mediaSettingsRequestId || epoch !== viewEpoch) return;
+      $('mediaStorageStatus').textContent = '读取失败，请重新打开设置面板或稍后再试。';
+      showMessage($('mediaStorageMessage'), '读取失败：' + ((error && error.data && error.data.error) || describeError(error)), 'error');
+    });
+  }
+  if ($('mediaStorageMode')) {
+    $('mediaStorageMode').addEventListener('change', function () {
+      syncMediaStorageMode();
+      showMessage($('mediaStorageMessage'), '', '');
+    });
+    $('mediaStorageSave').addEventListener('click', function () {
+      var button = $('mediaStorageSave');
+      if (button.disabled) return;
+      var payload;
+      if ($('mediaStorageMode').value === 'imgbed') {
+        payload = { mode: 'imgbed', origin: $('mediaImgbedOrigin').value.trim(), apiUrl: $('mediaImgbedApi').value.trim() };
+        if ($('mediaImgbedToken').value.trim()) payload.token = $('mediaImgbedToken').value.trim();
+      } else {
+        payload = { mode: 'builtin' };
+      }
+      var epoch = viewEpoch;
+      var requestId = ++mediaSettingsRequestId;
+      button.disabled = true;
+      showMessage($('mediaStorageMessage'), '正在保存图床设置…', '');
+      request('/api/admin/media-settings', { method: 'PUT', body: JSON.stringify(payload) }).then(function (data) {
+        if (requestId !== mediaSettingsRequestId || epoch !== viewEpoch) return;
+        fillMediaStorageSettings(data);
+        showMessage($('mediaStorageMessage'), data.mode === 'imgbed' ? '图床设置已保存，后续上传将使用新的图床。' : '已保存，后续上传将使用站点内置存储。', 'success');
+      }).catch(function (error) {
+        if (requestId !== mediaSettingsRequestId || epoch !== viewEpoch) return;
+        button.disabled = false;
+        showMessage($('mediaStorageMessage'), '保存失败：' + ((error && error.data && error.data.error) || describeError(error)), 'error');
+      });
+    });
+  }
   if ($('notifySave')) $('notifySave').addEventListener('click', function () {
     var button = $('notifySave'); if (button.disabled) return;
     button.disabled = true;

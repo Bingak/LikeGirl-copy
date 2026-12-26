@@ -120,3 +120,13 @@ select.field-input option{padding:8px 10px}
 /* 设置弹窗固定在视口居中，避免长页面滚到底部时弹窗跑到文档顶部。 */
 dialog.settings-dialog{position:fixed;inset:0;margin:auto}
 body{margin:0}
+
+/* 图片上传与图床设置面板 */
+.media-config{display:grid;gap:8px;margin:10px 0}
+.media-config[hidden]{display:none}
+.media-config label{display:grid;gap:4px;font-weight:600;color:#555861}
+.media-config select,.media-config input{width:100%;min-width:0;border:1px solid #e3e4e7;border-radius:7px;padding:9px 11px;font:inherit;font-weight:400;color:var(--ink);background:#fff;outline:none}
+.media-config select:focus,.media-config input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-pale)}
+.media-config input::placeholder{color:#9b9da4}
+.media-config .captcha-hint{margin:0;font-weight:400;line-height:1.6}
+.media-config [hidden]{display:none !important}

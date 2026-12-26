@@ -1,10 +1,13 @@
-// Media adapter: authenticated uploads use CloudFlare-ImgBed when IMGBED_ORIGIN
-// and IMGBED_TOKEN are configured as Worker vars/secrets. Optional legacy
+// Media adapter: authenticated uploads use the ImgBed settings saved from the
+// admin panel (D1 settings table, key mediaStorage). Without a saved record it
+// falls back to the Worker vars IMGBED_ORIGIN / IMGBED_TOKEN. Optional builtin
 // backends: R2 (MEDIA_R2), or private Hugging Face (HF_TOKEN, HF_DATASET,
 // MEDIA_ORIGIN). Without any storage backend, uploads return 503.
 const HF_ORIGIN = "https://huggingface.co";
 const MAX_FILE_BYTES = 100 * 1024 * 1024;
 const MAX_REQUEST_BYTES = MAX_FILE_BYTES + 64 * 1024;
+const MEDIA_SETTINGS_KEY = "mediaStorage";
+const MEDIA_TOKEN_AAD = "likegirl:media-storage-token:v1";
 
 function json(data, status = 200, headers = {}) {
   return Response.json(data, { status, headers: { "Cache-Control": "no-store", ...headers } });
@@ -100,6 +103,202 @@ function normalizeImgBedOrigin(value) {
   return url.origin;
 }
 
+// 图床设置保存在 D1 的 settings 表（key = mediaStorage），不进 GitHub 内容，
+// 也不向前端回传令牌；令牌用后台会话密钥派生出的 AES-GCM 密钥加密后落库。
+function mediaUrl(value) {
+  if (typeof value !== "string") return null;
+  const text = value.trim();
+  if (!text || text.length > 2048) return null;
+  let url;
+  try { url = new URL(text); } catch (_) { return null; }
+  if (url.username || url.password) return null;
+  const loopback = isLoopbackHost(url.hostname);
+  if (url.protocol !== "https:" && !(url.protocol === "http:" && loopback)) return null;
+  return url;
+}
+
+// 图床域名只保留站点 origin，不能带路径、参数或账号密码。
+function normalizeMediaOrigin(value) {
+  const url = mediaUrl(value);
+  if (!url || url.pathname !== "/" || url.search || url.hash) return "";
+  return url.origin;
+}
+
+function normalizeMediaApiUrl(value, origin) {
+  const text = typeof value === "string" ? value.trim() : "";
+  if (!text) return `${origin}/upload`;
+  const url = mediaUrl(text);
+  if (!url || url.hash) return "";
+  if (url.pathname === "/" && !url.search) return `${url.origin}/upload`;
+  return url.href;
+}
+
+function invalidMediaTokenReason(token) {
+  if (!token) return "请填写图床 API 令牌。";
+  if (token.length < 8 || token.length > 512 || !/^[\x21-\x7e]+$/.test(token)) {
+    return "图床 API 令牌格式无效，请检查是否完整复制。";
+  }
+  return "";
+}
+
+function mediaTokenKeyMaterial(secret) {
+  return new TextEncoder().encode(`${MEDIA_TOKEN_AAD}:key\u0000${secret}`);
+}
+
+async function sealMediaToken(env, token) {
+  const secret = typeof env?.ADMIN_SESSION_SECRET === "string" ? env.ADMIN_SESSION_SECRET : "";
+  if (!secret) throw new MediaUploadError("后台会话密钥未配置，无法保存图床令牌。", 503, "storage_not_configured");
+  const material = await crypto.subtle.digest("SHA-256", mediaTokenKeyMaterial(secret));
+  const key = await crypto.subtle.importKey("raw", material, { name: "AES-GCM" }, false, ["encrypt"]);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const encrypted = await crypto.subtle.encrypt({
+    name: "AES-GCM", iv, additionalData: new TextEncoder().encode(MEDIA_TOKEN_AAD),
+  }, key, new TextEncoder().encode(token));
+  return `v1.${bytesToBase64(iv)}.${bytesToBase64(new Uint8Array(encrypted))}`;
+}
+
+function base64Bytes(text) {
+  if (typeof text !== "string" || !text) throw new Error("empty base64");
+  return Uint8Array.from(atob(text), ch => ch.charCodeAt(0));
+}
+
+async function openMediaToken(env, sealed) {
+  const secret = typeof env?.ADMIN_SESSION_SECRET === "string" ? env.ADMIN_SESSION_SECRET : "";
+  if (!secret) throw new Error("session secret unavailable");
+  const parts = typeof sealed === "string" ? sealed.split(".") : [];
+  if (parts.length !== 3 || parts[0] !== "v1") throw new Error("unsupported token envelope");
+  const iv = base64Bytes(parts[1]);
+  const encrypted = base64Bytes(parts[2]);
+  if (iv.length !== 12 || encrypted.length < 17) throw new Error("invalid token envelope");
+  const material = await crypto.subtle.digest("SHA-256", mediaTokenKeyMaterial(secret));
+  const key = await crypto.subtle.importKey("raw", material, { name: "AES-GCM" }, false, ["decrypt"]);
+  const plain = await crypto.subtle.decrypt({
+    name: "AES-GCM", iv, additionalData: new TextEncoder().encode(MEDIA_TOKEN_AAD),
+  }, key, encrypted);
+  const token = new TextDecoder().decode(plain).trim();
+  if (invalidMediaTokenReason(token)) throw new Error("invalid stored token");
+  return token;
+}
+
+async function readMediaStorageRecord(env) {
+  if (!env?.DB || typeof env.DB.prepare !== "function") return null;
+  let row;
+  try {
+    row = await env.DB.prepare("SELECT value FROM settings WHERE key = ?").bind(MEDIA_SETTINGS_KEY).first();
+  } catch (error) {
+    console.error("media settings read failed", String(error?.message || error).slice(0, 160));
+    throw new MediaUploadError("图床配置存储暂不可用，请稍后重试。", 503, "settings_unavailable");
+  }
+  if (!row || typeof row.value !== "string") return null;
+  let record;
+  try { record = JSON.parse(row.value); }
+  catch (_) { throw new MediaUploadError("图床配置已损坏，请在后台重新保存图床设置。", 503, "settings_invalid"); }
+  if (!record || record.v !== 1 || !["builtin", "imgbed"].includes(record.mode)) {
+    throw new MediaUploadError("图床配置无效，请在后台重新保存图床设置。", 503, "settings_invalid");
+  }
+  return record;
+}
+
+// 优先使用后台保存的设置；没有保存记录时回退到 Worker 变量 IMGBED_ORIGIN /
+// IMGBED_TOKEN（老部署的配置方式），两者都没有才走内置存储。
+async function resolveMediaStorage(env) {
+  const record = await readMediaStorageRecord(env);
+  if (!record) {
+    // 变量回退沿用旧的宽松解析（允许省略协议），与保存设置时的严格校验区分开。
+    const envOrigin = normalizeImgBedOrigin(env?.IMGBED_ORIGIN);
+    const envToken = String(env?.IMGBED_TOKEN || "").trim();
+    if (envOrigin && envToken) {
+      return { mode: "imgbed", origin: envOrigin, apiUrl: `${envOrigin}/upload`, token: envToken, tokenReadable: true };
+    }
+    return { mode: "builtin", origin: "", apiUrl: "", token: "", tokenReadable: true };
+  }
+  if (record.mode === "builtin") {
+    return { mode: "builtin", origin: "", apiUrl: "", token: "", tokenReadable: true };
+  }
+  const origin = normalizeMediaOrigin(record.origin);
+  const apiUrl = normalizeMediaApiUrl(record.apiUrl, origin);
+  if (!origin || !apiUrl) {
+    throw new MediaUploadError("图床配置无效，请在后台重新保存图床设置。", 503, "settings_invalid");
+  }
+  let token = "";
+  if (record.tokenApiUrl === apiUrl && typeof record.tokenSealed === "string") {
+    try { token = await openMediaToken(env, record.tokenSealed); } catch (_) { token = ""; }
+  }
+  return { mode: "imgbed", origin, apiUrl, token, tokenReadable: !!token };
+}
+
+async function writeMediaStorageRecord(env, record) {
+  if (!env?.DB || typeof env.DB.prepare !== "function") {
+    throw new MediaUploadError("后台数据库未配置，无法保存图床设置。", 503, "settings_unavailable");
+  }
+  try {
+    await env.DB.prepare("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value")
+      .bind(MEDIA_SETTINGS_KEY, JSON.stringify(record)).run();
+  } catch (error) {
+    console.error("media settings write failed", String(error?.message || error).slice(0, 160));
+    throw new MediaUploadError("图床配置保存失败，请稍后重试。", 503, "settings_unavailable");
+  }
+}
+
+async function publicMediaSettings(env) {
+  const config = await resolveMediaStorage(env);
+  const r2 = !!(env?.MEDIA_R2 && typeof env.MEDIA_R2.put === "function");
+  const hf = !!(typeof env?.HF_TOKEN === "string" && env.HF_TOKEN.trim());
+  return {
+    mode: config.mode,
+    origin: config.origin,
+    apiUrl: config.apiUrl,
+    hasToken: config.mode === "imgbed" && config.tokenReadable,
+    storageAvailable: !!(env?.DB && typeof env.DB.prepare === "function"),
+    builtinAvailable: r2 || hf,
+  };
+}
+
+/** 管理端图床配置 API。调用方（git-admin）已完成管理员会话校验。 */
+export async function handleMediaAdmin(request, env) {
+  const path = new URL(request.url).pathname;
+  if (path !== "/api/admin/media-settings") return null;
+  const method = request.method;
+  if (method === "GET") return json(await publicMediaSettings(env));
+  if (method !== "PUT") return json({ error: "Method not allowed" }, 405, { Allow: "GET, PUT" });
+  let body;
+  try { body = await request.json(); }
+  catch (_) { return json({ error: "Invalid JSON" }, 400); }
+  if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "图床配置无效。" }, 400);
+  const allowed = ["mode", "origin", "apiUrl", "token"];
+  if (Object.keys(body).some(key => !allowed.includes(key))) return json({ error: "图床配置包含未知字段。" }, 400);
+  if (!["builtin", "imgbed"].includes(body.mode)) return json({ error: "上传存储方式无效。" }, 400);
+  try {
+    if (body.mode === "builtin") {
+      await writeMediaStorageRecord(env, { v: 1, mode: "builtin" });
+      return json({ ok: true, ...(await publicMediaSettings(env)) });
+    }
+    const origin = normalizeMediaOrigin(body.origin);
+    if (!origin) return json({ error: "请填写有效的图床域名，例如 https://img.example.com（不要带路径或参数）。" }, 400);
+    const apiUrl = normalizeMediaApiUrl(body.apiUrl, origin);
+    if (!apiUrl) return json({ error: "请填写有效的 API 地址，例如 https://img.example.com/upload；仅支持 HTTPS。" }, 400);
+    if (body.token !== undefined && typeof body.token !== "string") return json({ error: "图床 API 令牌必须是字符串。" }, 400);
+    const enteredToken = typeof body.token === "string" ? body.token.trim() : "";
+    let existingToken = "";
+    const previous = await readMediaStorageRecord(env);
+    if (previous?.mode === "imgbed" && previous.apiUrl === apiUrl && previous.tokenApiUrl === apiUrl) {
+      try { existingToken = await openMediaToken(env, previous.tokenSealed); } catch (_) { existingToken = ""; }
+    }
+    const token = enteredToken || existingToken;
+    if (!token) {
+      return json({ error: enteredToken ? "请填写图床 API 令牌。" : "请填写图床 API 令牌；首次配置或修改 API 地址后必须重新填写。" }, 400);
+    }
+    const reason = invalidMediaTokenReason(token);
+    if (reason) return json({ error: reason }, 400);
+    const tokenSealed = await sealMediaToken(env, token);
+    await writeMediaStorageRecord(env, { v: 1, mode: "imgbed", origin, apiUrl, tokenApiUrl: apiUrl, tokenSealed });
+    return json({ ok: true, ...(await publicMediaSettings(env)) });
+  } catch (error) {
+    if (error instanceof MediaUploadError) return json({ error: error.message, code: error.code }, error.status);
+    throw error;
+  }
+}
+
 function extractImgBedSrc(value, depth = 0) {
   if (!value || typeof value !== "object" || depth > 4) return "";
   if (Array.isArray(value)) {
@@ -122,11 +321,14 @@ function extractImgBedSrc(value, depth = 0) {
 // Upload through the configured CloudFlare-ImgBed Worker. The upload token is
 // sent only to that Worker as a Bearer credential; it is never returned to the
 // browser or written into content records. ImgBed owns its own KV/D1 metadata.
-async function uploadToImgBed(file, originalName, folder, storageName, type, env, cors) {
-  const origin = normalizeImgBedOrigin(env.IMGBED_ORIGIN);
-  const token = String(env.IMGBED_TOKEN || "").trim();
+// config 来自 resolveMediaStorage：后台保存的图床设置或 Worker 变量回退值。
+async function uploadToImgBed(config, file, originalName, folder, storageName, type, cors) {
+  const origin = config.origin;
+  const token = String(config.token || "").trim();
   if (!origin || !token) throw new MediaUploadError("ImgBed media storage is not configured", 503, "storage_not_configured");
-  const endpoint = new URL("/upload", origin + "/");
+  let endpoint;
+  try { endpoint = new URL(config.apiUrl || `${origin}/upload`); }
+  catch (_) { throw new MediaUploadError("图床上传 API 地址无效，请在后台重新保存图床设置", 503, "storage_not_configured"); }
   endpoint.searchParams.set("returnFormat", "full");
   endpoint.searchParams.set("responseFormat", "object");
   if (folder) endpoint.searchParams.set("uploadFolder", folder);
@@ -282,13 +484,12 @@ async function handleBasicUpload(request, env, cors) {
   const storageName = `${Date.now()}_${crypto.randomUUID().replace(/-/g, "").slice(0, 12)}${extension}`;
   const filePath = folder ? `${folder}/${storageName}` : storageName;
 
-  // An explicitly configured ImgBed Worker is the preferred upload backend.
-  // R2 and the old Hugging Face adapter remain opt-in fallbacks for older kits.
-  const imgbedOrigin = normalizeImgBedOrigin(env.IMGBED_ORIGIN);
-  const imgbedToken = String(env.IMGBED_TOKEN || "").trim();
-  if (imgbedOrigin || imgbedToken) {
-    if (!imgbedOrigin || !imgbedToken) throw new MediaUploadError("ImgBed media storage is not configured", 503, "storage_not_configured");
-    return uploadToImgBed(file, originalName, folder, storageName, type, env, cors);
+  // 上传存储优先使用后台保存的图床设置；没有保存记录时回退到 Worker 变量
+  // IMGBED_ORIGIN / IMGBED_TOKEN，mode=builtin 或两者都未配置时走内置存储
+  // （R2 或 Hugging Face），保持老部署的行为不变。
+  const storage = await resolveMediaStorage(env);
+  if (storage.mode === "imgbed") {
+    return uploadToImgBed(storage, file, originalName, folder, storageName, type, cors);
   }
 
   const r2 = env.MEDIA_R2 && typeof env.MEDIA_R2.put === "function" ? env.MEDIA_R2 : null;
