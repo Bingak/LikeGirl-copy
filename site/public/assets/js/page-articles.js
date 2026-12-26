@@ -168,36 +168,49 @@
          */
         destroy() {
             $(document).off('.lgLike');
+            // 解绑后必须复位标记，否则重新初始化时 _bindEvents 会以为已经绑过而直接返回。
+            LikeSystem._bound = false;
             this._initialized = false;
         },
 
         /**
          * 刷新页面状态（PJAX 切换后调用）
+         * @note PJAX 进入点滴页时不会重新执行 $(function)，只靠这里补初始化；
+         *       否则点赞事件从未绑定，点小心心会直接跳进文章详情。
          */
         refresh() {
-            LikeSystem._render();
+            if (!this._initialized) {
+                this.init();
+                return;
+            }
+            LikeSystem.init();
         }
     };
 
     // ============================================
     // 自动初始化
     // ============================================
+    function bootArticlesPage() {
+        if ($('#lgnewui-article-masonry').length === 0) return;
+        LittleModule.init();
+
+        // 初始化 Masonry 瀑布流
+        if (window.LGPjax && window.LGPjax.MasonryManager) {
+            window.LGPjax.MasonryManager.initArticleGrid();
+        }
+
+        // 初始化弥散光效果
+        if (window.LGPjax && window.LGPjax.AuroraEffect) {
+            window.LGPjax.AuroraEffect.init();
+        }
+    }
     $(function() {
         // 检测是否在点点滴滴页面
-        if ($('#lgnewui-article-masonry').length > 0) {
-            LittleModule.init();
-
-            // 初始化 Masonry 瀑布流
-            if (window.LGPjax && window.LGPjax.MasonryManager) {
-                window.LGPjax.MasonryManager.initArticleGrid();
-            }
-
-            // 初始化弥散光效果
-            if (window.LGPjax && window.LGPjax.AuroraEffect) {
-                window.LGPjax.AuroraEffect.init();
-            }
-        }
+        bootArticlesPage();
     });
+    // 本脚本可能是随 PJAX 页面一起异步加载的：此时 DOM 已就绪，$(function) 不会再执行，
+    // pjax:end 也可能早于脚本加载完成，必须立刻补一次初始化，否则点赞事件永远不绑定。
+    if (document.readyState !== 'loading') bootArticlesPage();
 
     // PJAX 完成后重新初始化
     $(document).on('pjax:end.lgLittle', function() {

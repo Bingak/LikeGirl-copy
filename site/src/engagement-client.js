@@ -93,6 +93,41 @@
       return;
     }
     renderListCounters();
+    syncArticleCounters();
+  }
+  // 文章卡片的喜欢数：卡片只带 data-like-count="article:id"，没有批量接口，
+  // 这里按编号各取一次状态（只读，不产生访问记录），避免首屏一直显示 0。
+  var articleSyncedIds = {};
+  function syncArticleCounters() {
+    var ids = [];
+    document.querySelectorAll('[data-like-target="article"][data-like-id]').forEach(function (el) {
+      var id = el.getAttribute('data-like-id') || '';
+      if (id && !articleSyncedIds[id] && ids.indexOf(id) === -1) ids.push(id);
+    });
+    ids.forEach(function (id) {
+      articleSyncedIds[id] = true;
+      targetStatus('article', id).then(function (data) {
+        if (data) paintArticleLike(id, data.like_count, data.liked);
+      }).catch(function () {});
+    });
+  }
+  function paintArticleLike(id, count, liked) {
+    if (count !== undefined && count !== null) {
+      document.querySelectorAll('[data-like-count="article:' + CSS.escape(id) + '"]').forEach(function (el) { el.textContent = n(count); });
+    }
+    document.querySelectorAll('[data-like-target="article"][data-like-id="' + CSS.escape(id) + '"]').forEach(function (el) {
+      el.classList.toggle('is-liked', !!liked); el.classList.toggle('lg-interaction-liked', !!liked);
+      el.setAttribute('aria-pressed', liked ? 'true' : 'false');
+      var icon = el.querySelector('.ph-heart'); if (icon) { icon.classList.toggle('ph-fill', !!liked); icon.classList.toggle('ph', !liked); }
+    });
+  }
+  var articleToastTimer = null;
+  function articleToast(text) {
+    var el = document.getElementById('lgnewui-toast');
+    if (!el) return;
+    el.textContent = text; el.classList.add('show');
+    if (articleToastTimer) clearTimeout(articleToastTimer);
+    articleToastTimer = setTimeout(function () { el.classList.remove('show'); }, 2000);
   }
   function renderSite(data) {
     [['busuanzi_today_pv', data.todayPv], ['busuanzi_today_uv', data.todayUv], ['busuanzi_site_pv', data.totalPv], ['busuanzi_site_uv', data.totalUv]].forEach(function (pair) {
@@ -151,7 +186,26 @@
       })
       .catch(logError).finally(function () { busy = false; });
   }, true);
-  // 站点内容 hydrate 完成后计数节点才出现，这里补一次只读刷新（不增加浏览量）。
+  // 文章卡片的喜欢按钮同样由 site-content 异步渲染，而文章页自己的脚本在 PJAX
+  // 进入时可能根本没执行，导致点击冒泡到卡片 <a> 直接跳进详情页。这里用全局
+  // 捕获监听兜底：先拦下事件，再按访客状态切换点赞。
+  var articleBusy = false;
+  document.addEventListener('click', function (event) {
+    var btn = event.target.closest && event.target.closest('[data-like-target="article"]');
+    if (!btn) return;
+    var articleId = btn.getAttribute('data-like-id') || '';
+    if (!articleId) return;
+    event.preventDefault(); event.stopPropagation();
+    if (articleBusy) return; articleBusy = true;
+    targetLike('article', articleId, btn.getAttribute('aria-pressed') !== 'true')
+      .then(function (data) {
+        if (!data) return;
+        paintArticleLike(articleId, data.like_count, data.liked);
+        articleToast(data.liked ? '点赞成功！' : '已取消点赞');
+      })
+      .catch(function () { articleToast('点赞失败，请稍后再试'); })
+      .finally(function () { articleBusy = false; });
+  }, true);
   document.addEventListener('lg:site-content', function () { setTimeout(syncCounters, 0); });
   // hydrate 可能早于本脚本注册监听；ready 再兜底一次，确保首屏不是 0。
   if (window.LGSiteContent && window.LGSiteContent.ready) {

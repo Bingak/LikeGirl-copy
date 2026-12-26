@@ -181,6 +181,25 @@
     var name = String((isGirl ? site.girl : site.boy) || '').trim();
     return name || authorNames[role] || '';
   }
+  // 文章归属：作者名可能写成角色名、账号名或站点昵称，统一折算成 boy / girl 两侧。
+  function roleSide(role) {
+    return /girl|yoren|female/i.test(String(role || '')) ? 'girl' : 'boy';
+  }
+  function articleOwnerSide(item) {
+    if (!isRecord(item)) return null;
+    var raw = String(item.author || '').trim();
+    if (!raw) return null;
+    var site = state.content && isRecord(state.content.site) ? state.content.site : {};
+    var lower = raw.toLowerCase();
+    var hit = function (list) {
+      return list.some(function (value) { return value && String(value).trim().toLowerCase() === lower; });
+    };
+    var boyNames = ['boy', 'male', 'bing', site.boy, accountNames.boy, accountNames.bing, authorNames.boy, authorNames.bing];
+    var girlNames = ['girl', 'female', 'yoren', site.girl, accountNames.girl, accountNames.yoren, authorNames.girl, authorNames.yoren];
+    if (hit(girlNames)) return 'girl';
+    if (hit(boyNames)) return 'boy';
+    return null;
+  }
   // 老数据里的作者写过 Boy/Girl/角色名，打开文章栏目时统一归一到站点昵称，保存后落库。
   function normalizeArticleAuthors(items) {
     (Array.isArray(items) ? items : []).forEach(function (item) {
@@ -899,6 +918,23 @@
         addField(parent, key, String(value), path.concat(key), depth);
       }
     });
+    // 文章按账号归属：另一位账号的文章整篇只读，避免编辑半天、保存时才被服务端拒绝。
+    if (path[0] === 'articles' && path.length === 2 && isRecord(object)) {
+      var ownerSide = articleOwnerSide(object);
+      if (ownerSide && state.role && ownerSide !== roleSide(state.role)) {
+        Array.prototype.forEach.call(parent.querySelectorAll('input, textarea, select, button'), function (node) {
+          node.disabled = true;
+        });
+        var siteInfo = state.content && isRecord(state.content.site) ? state.content.site : {};
+        var ownerName = String((ownerSide === 'girl' ? siteInfo.girl : siteInfo.boy) || '').trim()
+          || (ownerSide === 'girl' ? (accountNames.girl || accountNames.yoren) : (accountNames.boy || accountNames.bing))
+          || (ownerSide === 'girl' ? 'Girl' : 'Boy');
+        var lockNote = document.createElement('p');
+        lockNote.className = 'field-hint ownership-hint';
+        lockNote.textContent = '这篇文章属于「' + ownerName + '」账号，当前登录账号只能查看，修改或删除会被拒绝。';
+        parent.insertBefore(lockNote, parent.firstChild);
+      }
+    }
   }
   function makeButton(text, className, onClick, aria) {
     var button = document.createElement('button');
