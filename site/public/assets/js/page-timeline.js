@@ -556,6 +556,11 @@
                     const videoCoverUrl = Utils.resolveVideoCover(item.thumbUrl);
                     const videoMetaUrl = Utils.escapeAttr(item.mediaUrl);
                     const videoMetaCover = Utils.escapeAttr(videoCoverUrl);
+                    // 自动填写的时长通常是 mm:ss；兼容 API 直接给秒数（数字）的旧记录。
+                    const rawVideoDuration = String(item.duration == null ? '' : item.duration).trim();
+                    const videoDurationLabel = !rawVideoDuration ? '' : (/^\d+(?:\.\d+)?$/.test(rawVideoDuration)
+                        ? (Number(rawVideoDuration) > 0 ? Utils.formatTime(Number(rawVideoDuration)) : '')
+                        : rawVideoDuration);
                     // 用 opacity:0 而不是 display:none 藏着兜底 video：display:none 的视频很多浏览器
                     // 不会预取 metadata，首帧就取不到；opacity:0 仍然会解码。
                     const videoFallbackHtml = item.mediaUrl
@@ -571,6 +576,7 @@
                                 <div class="lgnewui-time-line-media-container video-player" role="button" tabindex="0" aria-label="播放视频：${Utils.escapeAttr(item.title || '时间轴视频')}" data-video-url="${videoMetaUrl}" data-video-cover="${videoMetaCover}" data-video-cover-missing="${hasVideoCover ? '0' : '1'}" style="cursor:pointer; position:relative; overflow:hidden; border-radius:12px; height:256px;">
                                     <img src="${videoMetaCover}" loading="lazy" alt="${Utils.escapeAttr(item.title || '视频封面')}" onerror="this.onerror=null;var v=this.parentNode.querySelector('video');if(v){this.style.display='none';v.style.opacity='1';}" style="width:100%; height:100%; object-fit:cover;">
                                     ${videoFallbackHtml}
+                                    ${videoDurationLabel ? `<span class="lgnewui-tl-video-duration">${Utils.escapeAttr(videoDurationLabel)}</span>` : ''}
                                     <div class="lgnewui-tl-video-play-icon"><i class="ph-fill ph-play"></i></div>
                                 </div>
                                 <div class="lgnewui-time-line-card-footer">

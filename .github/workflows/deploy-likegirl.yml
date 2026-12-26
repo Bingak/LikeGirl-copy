@@ -31,6 +31,11 @@ jobs:
 
       - name: Build the site
         run: python3 scripts/build_site.py
+        env:
+          # Optional browser-side AMap config. Empty values keep the map
+          # disabled; the one-click installer stores both as Actions Secrets.
+          AMAP_WEB_KEY: ${{ secrets.AMAP_WEB_KEY }}
+          AMAP_SECURITY_CODE: ${{ secrets.AMAP_SECURITY_CODE }}
 
       - name: Initialize D1 tables (idempotent)
         run: npx --no-install wrangler d1 execute "$(node -p "require('./wrangler.jsonc').d1_databases[0].database_name")" --remote --file scripts/d1-schema.sql

@@ -40,3 +40,7 @@ lg-album-dom.tmp.html
 
 # One-click deployment state (contains IDs only; credentials are never stored)
 .likegirl-deploy.json
+
+# Local reusable login credentials for the one-click scripts (never commit)
+.likegirl-credentials.json
+.likegirl-credentials.json.*.tmp

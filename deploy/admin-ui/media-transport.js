@@ -1,6 +1,6 @@
-/* 媒体上传传输层：登录态同源上传，存储 Token 只保留在 Worker。
- * 图片和视频都走一次 multipart 请求，由 Worker 直接写入私有 Hugging Face
- * 数据集；浏览器预先计算 SHA-256，供存储端的 LFS 协议校验文件。 */
+/* 媒体上传传输层：登录态同源上传，ImgBed 上传 Token 只保留在主站 Worker Secret。
+ * 图片和视频都走一次 multipart 请求，由 Worker 服务端转发到你配置的 ImgBed /upload；
+ * 浏览器只接收最终文件地址，不接触图床 Token。 */
 (function () {
   'use strict';
 

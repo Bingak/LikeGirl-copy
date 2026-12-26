@@ -1,7 +1,7 @@
-// Optional media adapter: authenticated uploads can be written directly to a
-// private Hugging Face dataset. Configure HF_TOKEN, HF_DATASET and MEDIA_ORIGIN
-// (the public file gateway) as Worker secrets/vars. Without them the text and
-// timeline features still work and /api/media/upload returns 503.
+// Media adapter: authenticated uploads use CloudFlare-ImgBed when IMGBED_ORIGIN
+// and IMGBED_TOKEN are configured as Worker vars/secrets. Optional legacy
+// backends: R2 (MEDIA_R2), or private Hugging Face (HF_TOKEN, HF_DATASET,
+// MEDIA_ORIGIN). Without any storage backend, uploads return 503.
 const HF_ORIGIN = "https://huggingface.co";
 const MAX_FILE_BYTES = 100 * 1024 * 1024;
 const MAX_REQUEST_BYTES = MAX_FILE_BYTES + 64 * 1024;
@@ -82,6 +82,83 @@ class MediaUploadError extends Error {
     this.status = status;
     this.code = code;
   }
+}
+
+function isLoopbackHost(hostname) {
+  return ["localhost", "127.0.0.1", "[::1]"].includes(String(hostname || "").toLowerCase());
+}
+
+// IMGBED_ORIGIN is the site origin only (for example https://img.example.com).
+// Do not include /upload, /file or credentials in the configured value.
+function normalizeImgBedOrigin(value) {
+  const text = String(value || "").trim();
+  if (!text) return "";
+  let url;
+  try { url = new URL(/^https?:\/\//i.test(text) ? text : `https://${text}`); } catch (_) { return ""; }
+  if (url.username || url.password || url.search || url.hash || url.pathname !== "/") return "";
+  if (url.protocol !== "https:" && !(url.protocol === "http:" && isLoopbackHost(url.hostname))) return "";
+  return url.origin;
+}
+
+function extractImgBedSrc(value, depth = 0) {
+  if (!value || typeof value !== "object" || depth > 4) return "";
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      const found = extractImgBedSrc(item, depth + 1);
+      if (found) return found;
+    }
+    return "";
+  }
+  if (typeof value.src === "string" && value.src.trim()) return value.src.trim();
+  for (const key of ["data", "result", "files", "file"]) {
+    if (key in value) {
+      const found = extractImgBedSrc(value[key], depth + 1);
+      if (found) return found;
+    }
+  }
+  return "";
+}
+
+// Upload through the configured CloudFlare-ImgBed Worker. The upload token is
+// sent only to that Worker as a Bearer credential; it is never returned to the
+// browser or written into content records. ImgBed owns its own KV/D1 metadata.
+async function uploadToImgBed(file, originalName, folder, storageName, type, env, cors) {
+  const origin = normalizeImgBedOrigin(env.IMGBED_ORIGIN);
+  const token = String(env.IMGBED_TOKEN || "").trim();
+  if (!origin || !token) throw new MediaUploadError("ImgBed media storage is not configured", 503, "storage_not_configured");
+  const endpoint = new URL("/upload", origin + "/");
+  endpoint.searchParams.set("returnFormat", "full");
+  endpoint.searchParams.set("responseFormat", "object");
+  if (folder) endpoint.searchParams.set("uploadFolder", folder);
+  const uploadForm = new FormData();
+  uploadForm.append("file", file, storageName);
+  let response;
+  try {
+    response = await fetch(endpoint.href, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
+      body: uploadForm,
+    });
+  } catch (error) {
+    const reason = String(error?.message || error).slice(0, 160);
+    console.error("imgbed upload network failure", reason);
+    throw new MediaUploadError("图床服务暂时无法连接，请检查图床域名或稍后重试", 502, "storage_unavailable");
+  }
+  const rawBody = await response.text().catch(() => "");
+  if (!response.ok) {
+    console.error("imgbed upload rejection", response.status, rawBody.slice(0, 240));
+    throw new MediaUploadError(`图床拒绝上传（HTTP ${response.status}），请检查上传 Token 的 upload 权限`, 502, "storage_rejected");
+  }
+  let payload = null;
+  try { if (rawBody) payload = JSON.parse(rawBody); } catch (_) { payload = null; }
+  const src = extractImgBedSrc(payload);
+  if (!src) throw new MediaUploadError("图床返回内容缺少文件地址", 502, "storage_invalid_response");
+  let url;
+  try { url = new URL(src, origin + "/"); } catch (_) { url = null; }
+  if (!url || url.username || url.password || !(url.protocol === "https:" || (url.protocol === "http:" && isLoopbackHost(url.hostname)))) {
+    throw new MediaUploadError("图床返回的文件地址无效", 502, "storage_invalid_response");
+  }
+  return json({ success: true, data: { url: url.href, pathname: url.pathname, name: originalName, type } }, 201, cors);
 }
 
 function bytesToBase64(bytes) {
@@ -199,8 +276,21 @@ async function handleBasicUpload(request, env, cors) {
     if (!sniffed) return json({ error: "Only WebP, JPEG or PNG images are supported" }, 415, cors);
   }
 
-  // Fresh deployments use their own R2 bucket. Keep the Hugging Face path for
-  // existing installations (and for buyers who explicitly provide HF secrets).
+  const folder = sanitizeFolder(form.get("folder"));
+  const extension = (originalName.match(/\.[A-Za-z0-9]{1,8}$/) || [""])[0].toLowerCase();
+  // Generated ASCII names avoid path traversal and make public /file URLs safe.
+  const storageName = `${Date.now()}_${crypto.randomUUID().replace(/-/g, "").slice(0, 12)}${extension}`;
+  const filePath = folder ? `${folder}/${storageName}` : storageName;
+
+  // An explicitly configured ImgBed Worker is the preferred upload backend.
+  // R2 and the old Hugging Face adapter remain opt-in fallbacks for older kits.
+  const imgbedOrigin = normalizeImgBedOrigin(env.IMGBED_ORIGIN);
+  const imgbedToken = String(env.IMGBED_TOKEN || "").trim();
+  if (imgbedOrigin || imgbedToken) {
+    if (!imgbedOrigin || !imgbedToken) throw new MediaUploadError("ImgBed media storage is not configured", 503, "storage_not_configured");
+    return uploadToImgBed(file, originalName, folder, storageName, type, env, cors);
+  }
+
   const r2 = env.MEDIA_R2 && typeof env.MEDIA_R2.put === "function" ? env.MEDIA_R2 : null;
   const token = String(env.HF_TOKEN || "").trim();
   const repo = String(env.HF_DATASET || env.HF_REPO || "").trim();
@@ -213,11 +303,6 @@ async function handleBasicUpload(request, env, cors) {
     }
   }
   const dataset = r2 ? "" : datasetPath(repo);
-  const folder = sanitizeFolder(form.get("folder"));
-  const extension = (originalName.match(/\.[A-Za-z0-9]{1,8}$/) || [""])[0].toLowerCase();
-  // Generated ASCII names avoid path traversal and make public /file URLs safe.
-  const storageName = `${Date.now()}_${crypto.randomUUID().replace(/-/g, "").slice(0, 12)}${extension}`;
-  const filePath = folder ? `${folder}/${storageName}` : storageName;
 
   let buffer;
   try { buffer = await file.arrayBuffer(); }
@@ -342,7 +427,7 @@ async function serveR2Media(request, env, encodedPath) {
   return new Response(request.method === "HEAD" ? null : object.body, { status: 200, headers: out });
 }
 
-/** Authenticated, same-origin multipart adapter for private Hugging Face storage. */
+/** Authenticated, same-origin upload adapter: ImgBed first, optional legacy R2/HF fallbacks. */
 export async function handleMediaUpload(request, env) {
   const url = new URL(request.url);
   if (url.pathname.startsWith("/media/r2/")) return serveR2Media(request, env, url.pathname.slice("/media/r2/".length));
