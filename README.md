@@ -15,7 +15,7 @@
 | `01-deploy-likegirl.bat` | 仅部署网站：登录 GitHub / Cloudflare，创建资源、直连部署并把 `main` 推到你的仓库；非卖家账号会从公开仓库 `Bingak/LikeGirl-copy` 创建/复用同名 fork（卖家本人账号直接复用同名仓库）。它是调用 `lib/cloudflare-deploy.mjs` 的双击包装；也可在整合目录运行 `node lib\cloudflare-deploy.mjs --dry-run` 做无副作用的本地自检。 |
 | `02-build-apk.bat` | 仅构建 APK（网站需已部署）。域名优先取参数 `--domain`，否则读根目录 `.likegirl-deploy.json` 的 `host`，两者都没有时提示手工输入。 |
 | `03-apk-domain-build.bat` | 现有域名 / 原域名单独构建 APK，不调用部署。说明见同目录 `03-现有域名说明.md`。 |
-| `04-one-click-all.bat` | **一键整套流程（推荐）**：启动 `01` 的 Node 脚本并等待其成功退出，再自动用状态文件里的域名运行 APK 构建；整条流程只在最后 `pause` 一次。 |
+| `04-one-click-all.bat` | **一键整套流程（推荐）**：启动 `01` 的 Node 脚本并等待其成功退出，再自动用状态文件里的域名运行 APK 构建；整条流程只在最后 `pause` 一次；加 `--imgbed` 会先部署图床并把其地址自动带进第 6 项。 |
 | `05-deploy-imgbed.bat` | **先部署自己的图床**：从公开仓库 `Bingak/CloudFlare-ImgBed` 创建/更新你自己的 fork，并用你的 GitHub 与 Cloudflare 账户部署 ImgBed（自动配置、构建、KV 或 D1 元数据后端）。主站后台上传可直接对接该图床，详见同目录 `IMGBED.md`。 |
 | `06-clear-login.bat` | 清理本仓库脚本在本机保存的登录凭证；支持 `--dry-run` 先查看、`--allow-external` 清理自定义凭证路径；不注销远端 Token，也不修改环境变量。 |
 
