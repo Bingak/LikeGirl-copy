@@ -24,7 +24,7 @@
     about: {title:'', content:''},
     timeline: {title:'', date:'', content:'', city:'', coords:[null, null], type:'text', mediaUrl:'', thumbUrl:'', duration:'', weather:'', weatherIcon:''},
     loveDays: {id:1, title:'', date:'', desc:'', note:'', annual:false, done:true, city:'', coords:[null, null]},
-    articles: {id:1, title:'', author:'', bodyHtml:'', date:''}
+    articles: {id:1, title:'', author:'', date:'', summary:'', cover:'', city:'', location:'', mood:'', weather:'', music:{name:'',author:'',url:'',cover:''}, bodyHtml:''}
   };
   var rootDefaults = {
     site:{}, location:{}, status:[], moments:[], albums:[], photos:[], messages:[], events:[],
@@ -46,7 +46,7 @@
     siteStartTime:'建站日期（我们的小世界）',
     timestamp:'时间戳', parent_id:'父留言编号', author:'作者', bodyHtml:'正文（HTML）', Value:'值', date:'日期',
     annual:'每年重复', updated_at:'更新时间', mediaUrl:'视频地址', thumbUrl:'视频封面', duration:'视频时长'
-    , weather:'天气', weatherIcon:'天气图标'
+    , weather:'天气', weatherIcon:'天气图标', summary:'摘要', mood:'心情', music:'文章音乐'
   };
   var VIDEO_EXT = /\.(mp4|m4v|mov|webm|ogv|ogg|avi|mkv|3gp)$/i;
   function looksLikeVideoUrl(value) { return VIDEO_EXT.test(String(value || '').trim().split(/[?#]/)[0]); }
@@ -154,6 +154,14 @@
       if (next.city) syncHiddenFieldValue(base.concat(['city']), next.city);
       setDirty(true);
     }).catch(function () { /* 天气只是锦上添花，拿不到就不写，不阻塞新建 */ });
+  }
+  // 新建文章条目：日期默认今天，音乐分组始终存在（留空即不显示播放条）。
+  function onCreateArticleItem(next) {
+    var today = formatChinaTime(new Date()).slice(0, 10);
+    if (!next.date) next.date = today;
+    if (!next.music || typeof next.music !== 'object' || Array.isArray(next.music)) {
+      next.music = { name: '', author: '', url: '', cover: '' };
+    }
   }
   var accountNames = { boy: 'Boy', girl: 'Gril' };
   // 内容作者的展示名：相册/文章默认写 Boy、Girl（accountNames 是账号显示名，仅用于登录身份）。
@@ -591,8 +599,28 @@
       row.classList.add('field-readonly');
       var articleHint = document.createElement('span'); articleHint.className = 'field-hint ownership-hint'; articleHint.textContent = '作者由当前登录账号确定'; row.appendChild(articleHint);
     }
+    if (path[0] === 'articles' && (path.length === 2 || (path.length === 3 && path[1] === 'music'))) {
+      // 文章详情页会读取这些字段：封面、摘要、地点、心情、天气与音乐。
+      var articleHints = {
+        summary: '列表卡片与搜索摘要；留空时自动截取正文开头。',
+        cover: '详情页顶部封面图，留空则不显示；可填图床地址或站内 /uploads/ 路径。',
+        city: '详情页显示的地点（如：杭州）；留空时改用「位置」。',
+        location: '地点全称，仅在「城市」为空时使用。',
+        mood: '这一天的心情（如：开心、想念），留空不显示。',
+        weather: '当时的天气（如：晴 22℃），留空不显示。',
+        url: '音乐直链（mp3 / m4a 等）；填写后详情页显示播放条。',
+        name: '歌曲名，显示在播放条左侧。'
+      };
+      var articleHintText = articleHints[key];
+      if (articleHintText) {
+        var articleFieldHint = document.createElement('span'); articleFieldHint.className = 'field-hint';
+        articleFieldHint.textContent = articleHintText; row.appendChild(articleFieldHint);
+      }
+    }
     var MEDIA_KEYS = ['url', 'cover', 'photo_url', 'avatar', 'imgurl', 'image', 'mediaUrl', 'thumbUrl'];
-    if (MEDIA_KEYS.indexOf(key) >= 0) {
+    // 文章音乐只接收音频直链，不走图片/视频上传器，避免把 mp3 传进图床。
+    var mediaUploadable = !(path[0] === 'articles' && path[1] === 'music' && key === 'url');
+    if (MEDIA_KEYS.indexOf(key) >= 0 && mediaUploadable) {
       input.placeholder = 'https://… 或 /uploads/…';
       // The shared media-upload.js module owns compression, section routing and
       // progress reporting; this is only the picker it enhances.
@@ -1697,7 +1725,7 @@
           accountNames: accountNames,
           authorNames: authorNames,
           // 时间轴新建时自动补发布时间与天气，其余栏目沿用通用默认值。
-          onCreateItem: sectionKey === 'timeline' ? onCreateTimelineItem : null,
+          onCreateItem: sectionKey === 'timeline' ? onCreateTimelineItem : sectionKey === 'articles' ? onCreateArticleItem : null,
           // 留言只能来自前台访客，后台不允许凭空新建条目。
           allowCreate: sectionKey !== 'messages',
           emptyText: sectionKey === 'messages' ? '还没有访客留言。' : ''

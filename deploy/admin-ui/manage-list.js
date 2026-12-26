@@ -26,7 +26,7 @@
 
   function summaryOf(item) {
     if (!item || typeof item !== 'object') return '';
-    var parts = [item.description, item.desc, item.content, item.text, item.photo_text, item.bodyHtml];
+    var parts = [item.summary, item.description, item.desc, item.content, item.text, item.photo_text, item.bodyHtml];
     return String(parts.filter(Boolean).map(function (v) {
       return String(v).replace(/<[^>]*>/g, '').trim();
     }).join(' · ')).slice(0, 90);

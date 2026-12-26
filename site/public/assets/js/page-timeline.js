@@ -1502,6 +1502,8 @@
         _initialized: false,
         _authors: {},
         _rawData: [],
+        _loadSeq: 0,
+        _loadPromise: null,
 
         /**
          * 初始化模块
@@ -1513,8 +1515,19 @@
             if (this._initialized) return;
 
             // 从参数或全局变量获取配置
-            this._authors = options.authors || window.TIMELINE_AUTHORS || {};
-            this._rawData = options.rawData || window.TIMELINE_RAW_DATA || [];
+            this._authors = options.authors || this._authors || window.TIMELINE_AUTHORS || {};
+
+            // 没有任何本地数据时（首屏 / PJAX 回跳）必须走接口，
+            // 否则会用空数组先渲染成「还没有记录任何足迹」，把随后到达的真实数据覆盖掉。
+            const hasOptionData = Array.isArray(options.rawData);
+            const rawData = hasOptionData
+                ? options.rawData
+                : (this._rawData.length ? this._rawData : window.TIMELINE_RAW_DATA);
+            if (!Array.isArray(rawData)) {
+                this.loadFromServer();
+                return;
+            }
+            this._rawData = rawData;
 
             // 设置作者配置
             CardGenerator.setAuthors(this._authors);
@@ -1603,10 +1616,24 @@
          * @returns {Promise}
          */
         loadFromServer() {
+            // 页面内联脚本、pjax:end 与 LGApp 的 initByPage 可能同时触发本方法。
+            // 重复请求会让先渲染好的内容被后到的响应（尤其是失败响应）覆盖，
+            // 因此同一时刻只保留一个在途请求。
+            if (this._loadPromise) return this._loadPromise;
+
+            const container = document.getElementById('timeline-container');
+            if (!container) return Promise.resolve();
+
             // 销毁旧实例
             this.destroy();
 
-            return DataService.fetchData().then(result => {
+            const seq = ++this._loadSeq;
+            this._loadPromise = DataService.fetchData().then(result => {
+                if (seq !== this._loadSeq) return;
+                // 请求返回时页面可能已被 PJAX 切走，此时不要标记为已初始化，
+                // 否则下次进入轨迹页会因 _initialized 直接跳过渲染。
+                if (!document.getElementById('timeline-container')) return;
+
                 this._authors = DataService.syncAuthors(result.authors);
                 this._rawData = result.data;
                 CardGenerator.setAuthors(this._authors);
@@ -1623,12 +1650,31 @@
                 this._playEntranceAnimation();
                 this._initialized = true;
             }).catch(err => {
+                if (seq !== this._loadSeq) return;
                 console.error('[Timeline] Load data error:', err);
-                const container = document.getElementById('timeline-container');
-                if (container) {
-                    container.innerHTML = '<div style="text-align: center; padding: 100px 20px; color: #9ca3af;">暂无数据</div>';
-                }
+                this._renderLoadFailure();
+            }).then(() => {
+                if (seq === this._loadSeq) this._loadPromise = null;
             });
+            return this._loadPromise;
+        },
+
+        /**
+         * 加载失败时给出可见提示与重试入口（原先直接清成「暂无数据」，无法区分）
+         */
+        _renderLoadFailure() {
+            const container = document.getElementById('timeline-container');
+            if (!container) return;
+            container.innerHTML =
+                '<div class="lgnewui-no-data lgnewui-no-data--orange">' +
+                '<div class="lgnewui-no-data-wrap"><div class="lgnewui-no-data-content">' +
+                '<div class="lgnewui-no-data-icon lgnewui-no-data-icon--orange"><svg viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v5"/><path d="M12 16.5v.01"/></svg></div>' +
+                '<h3 class="lgnewui-no-data-title">足迹加载失败</h3>' +
+                '<p class="lgnewui-no-data-desc">网络似乎不太稳定，可以点下面按钮重新加载。</p>' +
+                '<div class="lgnewui-no-data-actions"><button type="button" class="lgnewui-no-data-btn lgnewui-no-data-btn-primary" data-timeline-retry>重新加载</button></div>' +
+                '</div></div></div>';
+            const retry = container.querySelector('[data-timeline-retry]');
+            if (retry) retry.addEventListener('click', () => this.loadFromServer());
         }
     };
 

@@ -610,7 +610,7 @@ export default {
     if (mediaUpload) return mediaUpload;
     if ((path === '/page.php' || path === '/page') && ['GET', 'HEAD'].includes(request.method)) {
       const id = params.get('id');
-      const articles = data['site-content']?.articles || [];
+      const articles = (Array.isArray(data['site-content']?.articles) ? data['site-content'].articles : []).filter((item) => item && item.id != null);
       const article = articles.find((item) => String(item.id) === String(id));
       if (!article) {
         // 实时内容还没有这篇文章时，回落到构建期保存的静态快照。
@@ -618,7 +618,13 @@ export default {
         if (snapshot) return fetchAsset(env, request, snapshot, request.method);
         return new Response('文章不存在', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
       }
-      const html = renderArticlePage(article);
+      // 上下篇按「新的在前」排序，和列表页顺序保持一致。
+      const ordered = articles.slice().sort((a, b) => String(b.date ?? '').localeCompare(String(a.date ?? '')) || (Number(b.id) || 0) - (Number(a.id) || 0));
+      const at = ordered.indexOf(article);
+      const html = renderArticlePage(article, {
+        prev: at > 0 ? ordered[at - 1] : null,
+        next: at >= 0 && at < ordered.length - 1 ? ordered[at + 1] : null,
+      });
       return new Response(request.method === 'HEAD' ? null : html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
     }
     // The emoji manifest is staged to <public>/OwO/emoji.json by
