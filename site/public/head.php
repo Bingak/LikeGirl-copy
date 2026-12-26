@@ -1,4 +1,4 @@
-<meta name="x-lg-license-instance" content="e6c6d6545c13">
+<!-- License instance identifiers are intentionally not baked into the template. -->
 
 <link rel="icon" href="/favicon.png?wm=dd89348a" />
 <meta name="viewport" content="width=device-width,minimum-scale=1.0,maximum-scale=1.0,user-scalable=no">

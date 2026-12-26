@@ -1,4 +1,4 @@
-<meta name="x-lg-license-instance" content="e6c6d6545c13">
+<!-- License instance identifiers are intentionally not baked into the template. -->
 
 <link rel="icon" href="/favicon.png?wm=dd89348a" />
 <meta name="viewport" content="width=device-width,minimum-scale=1.0,maximum-scale=1.0,user-scalable=no">
@@ -4176,11 +4176,11 @@
 
 <script>
     (function () {
-        var requestId = "b795875fa11a9226db7b5366fd883381";
-        var token = "a5834294aa359e1ffa98cde8469187ae10fe4f47bb9e27407a94505aa06ade62";
+        var requestId = "";
+        var token = "";
         window.LG_CONFIG = Object.assign(window.LG_CONFIG || {}, {
             endpoints: Object.assign({}, (window.LG_CONFIG && window.LG_CONFIG.endpoints) || {}, {
-                accessBeacon: "/services/access-beacon.php"            })
+                accessBeacon: ""            })
         });
 
         var endpoint = (window.LG_CONFIG && window.LG_CONFIG.endpoints && window.LG_CONFIG.endpoints.accessBeacon) || '';
@@ -4258,15 +4258,7 @@
     })();
 </script>
 
-<script>
-(function(){
-var el = document.createElement("script");
-el.src = "https://lf1-cdn-tos.bytegoofy.com/goofy/ttzz/push.js?218f3f442102f3a66c27d89daac02c85e548c56f2506f0fafe90fd67efc843cac112ff4abe50733e0ff1e1071a0fdc024b166ea2a296840a50a5288f35e2ca42";
-el.id = "ttzz";
-var s = document.getElementsByTagName("script")[0];
-s.parentNode.insertBefore(el, s);
-})(window)
-</script>
+
 </body>
 
 </html>

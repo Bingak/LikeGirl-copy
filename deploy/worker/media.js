@@ -317,8 +317,8 @@ async function handleBasicUpload(request, env, cors) {
     }
     const encoded = filePath.split("/").map(encodeURIComponent).join("/");
     const configuredOrigin = String(env.MEDIA_ORIGIN || "").trim().replace(/\/+$/, "");
-    const url = /^https:\/\/[^/\s]+$/i.test(configuredOrigin) ? `${configuredOrigin}/media/r2/${encoded}` : `/media/r2/${encoded}`;
-    return json({ success: true, data: { url, pathname: new URL(url, "https://media.local").pathname, name: originalName, type } }, 201, cors);
+    const url = /^https:\/\/[^/\s]+$/i.test(configuredOrigin) ? `${configuredOrigin}/media/r2/${encoded}` : new URL(`/media/r2/${encoded}`, request.url).href;
+    return json({ success: true, data: { url, pathname: new URL(url).pathname, name: originalName, type } }, 201, cors);
   }
   let oid = String(request.headers.get("X-File-SHA256") || "").toLowerCase();
   if (!/^[a-f0-9]{64}$/.test(oid)) oid = await sha256Hex(buffer);

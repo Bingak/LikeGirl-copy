@@ -40,7 +40,8 @@
   "vars": {
     "GITHUB_REPO": "your-github-name/LikeGirl-copy",
     "GITHUB_BRANCH": "main",
-    "TURNSTILE_SITE_KEY": ""
+    "TURNSTILE_SITE_KEY": "",
+    "PUBLIC_SITE_URL": "https://love.example.com"
   },
   "observability": {
     "enabled": true

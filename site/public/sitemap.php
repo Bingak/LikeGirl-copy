@@ -34,32 +34,6 @@
         <priority>0.7</priority>
     </url>
 
-    <!-- 文章详情页 -->
-
-    <!-- 相册详情页 -->
-    <url>
-        <loc>/album-detail.php?code=1792673767191</loc>
-        <lastmod>2026-10-22</lastmod>
-        <changefreq>monthly</changefreq>
-        <priority>0.6</priority>
-    </url>
-    <url>
-        <loc>/album-detail.php?code=1785835373436</loc>
-        <lastmod>2026-08-04</lastmod>
-        <changefreq>monthly</changefreq>
-        <priority>0.6</priority>
-    </url>
-    <url>
-        <loc>/album-detail.php?code=1785662066816</loc>
-        <lastmod>2026-08-02</lastmod>
-        <changefreq>monthly</changefreq>
-        <priority>0.6</priority>
-    </url>
-    <url>
-        <loc>/album-detail.php?code=1777794111252</loc>
-        <lastmod>2026-03-12</lastmod>
-        <changefreq>monthly</changefreq>
-        <priority>0.6</priority>
-    </url>
+    <!-- 文章和相册详情由部署者发布内容后按需补充，模板不保留原站条目。 -->
 </urlset>
 
