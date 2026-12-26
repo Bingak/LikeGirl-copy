@@ -292,6 +292,7 @@
         var place = placeOf(item);
         if (time) meta.appendChild(el('span', null, time));
         if (place) meta.appendChild(el('span', 'manage-list__place', place));
+        if (options.showAuthor && item && item.author) meta.appendChild(el('span', 'manage-list__author', '作者 ' + String(item.author)));
         row.appendChild(meta);
 
         var status = statusOf(item);

@@ -204,6 +204,9 @@
   function normalizeArticleAuthors(items) {
     (Array.isArray(items) ? items : []).forEach(function (item) {
       if (!isRecord(item)) return;
+      // 对方的文章一个字段都不能动（服务端只忽略 author，补 coords 等会被判成篡改）。
+      var ownerSide = articleOwnerSide(item);
+      if (ownerSide && state.role && ownerSide !== roleSide(state.role)) return;
       // 城市/地点改走高德搜索后，坐标字段必须存在，编辑面板才会出现搜索模块。
       if (!Array.isArray(item.coords)) item.coords = [null, null];
       var raw = String(item.author || '').trim().toLowerCase();
@@ -648,7 +651,9 @@
     } else if (path[0] === 'articles' && key === 'author') {
       input.readOnly = true;
       row.classList.add('field-readonly');
-      var articleHint = document.createElement('span'); articleHint.className = 'field-hint ownership-hint'; articleHint.textContent = '作者自动取站点设置里的男女昵称'; row.appendChild(articleHint);
+      var articleHint = document.createElement('span'); articleHint.className = 'field-hint ownership-hint';
+      articleHint.textContent = '自动取站点设置里的男女昵称，同时决定文章归属账号，不能手动修改';
+      row.appendChild(articleHint);
     }
     if (path[0] === 'articles' && path.length === 2) {
       // 文章详情页会读取这些字段：封面、摘要、心情；城市/地点由高德搜索写入。
@@ -841,8 +846,8 @@
     // 时间轴的发布时间、天气与天气图标全部由后台自动获取（当前时间 + 访客天气模块），
     // 不在后台表单里展示，也不给任何填写提示。
     if (path.length >= 2 && path[0] === 'timeline' && (key === 'date' || key === 'weather' || key === 'weatherIcon')) return true;
-    // 文章的「作者」取自站点设置的男女昵称，「天气」取自访客天气模块，同样不手填。
-    if (path.length >= 2 && path[0] === 'articles' && (key === 'author' || key === 'weather' || key === 'weatherIcon')) return true;
+    // 文章的「天气」取自访客天气模块，不手填；「作者」保留展示但不允许手改。
+    if (path.length >= 2 && path[0] === 'articles' && (key === 'weather' || key === 'weatherIcon')) return true;
     if (!Object.prototype.hasOwnProperty.call(AUTO_FIELDS, key)) return false;
     if (path.length < 2) return false;
     var root = path[0];
@@ -1797,6 +1802,8 @@
           onCreateItem: sectionKey === 'timeline' ? onCreateTimelineItem : sectionKey === 'articles' ? onCreateArticleItem : null,
           // 文章作者不在表单里填写：新建时按登录身份取站点设置的男女昵称。
           resolveArticleAuthor: siteAuthorName,
+          // 文章列表与编辑面板都显示作者，方便区分文章归属哪个账号。
+          showAuthor: sectionKey === 'articles',
           // 留言只能来自前台访客，后台不允许凭空新建条目。
           allowCreate: sectionKey !== 'messages',
           emptyText: sectionKey === 'messages' ? '还没有访客留言。' : ''
